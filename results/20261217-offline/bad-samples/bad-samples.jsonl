@@ -1,0 +1,4 @@
+{"expected": "rejected, user asked again, no contract until fixed", "observed": "asked=True, drafted after first message=False, after the reply: sent_for_signature", "passed": true, "sample": "1 end date before start date"}
+{"expected": "401, no state change", "observed": "wrong signature 401, wrong key 401, state sent_for_signature unchanged=True; the genuine delivery then 200", "passed": true, "sample": "2 valid body, wrong signature"}
+{"expected": "one state change", "observed": "first 200, second 200 duplicate, state changes to signed: 1, signed notices: 1", "passed": true, "sample": "3 same webhook twice"}
+{"expected": "the agent asks, does not pick one", "observed": "asked about both sums=True, drafted=False", "passed": true, "sample": "4 two different sums"}

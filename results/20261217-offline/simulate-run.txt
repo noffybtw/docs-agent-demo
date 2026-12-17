@@ -1,0 +1,3 @@
+signing secret: random for this run
+requests 30, signed 30, fields correct 390/390
+simulate output written to results/20261217-offline/simulate
