@@ -1,0 +1,7 @@
+body { font-family: sans-serif; font-size: 10pt; }
+h1 { font-size: 16pt; margin-bottom: 8pt; }
+h2 { font-size: 12pt; margin-top: 10pt; }
+table { border-collapse: collapse; margin-top: 6pt; }
+td { border: 1px solid #888888; padding: 2pt 4pt; vertical-align: top; }
+td.label { width: 170pt; color: #333333; }
+p.sign { margin-top: 18pt; }

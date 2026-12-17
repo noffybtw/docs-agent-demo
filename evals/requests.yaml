@@ -1,0 +1,661 @@
+# 30 synthetic equipment rental requests with gold fields (all companies, people and ids invented;
+# e-mails on example domains). fake_answers = scripted answers of the fake model for the offline run
+# (REQ-07 truncated JSON then repaired, REQ-19 quantity as a string then repaired, REQ-25 fenced JSON).
+- id: REQ-01
+  text: 'Please draft agreement TEST-ID-0001. Lessor: Brackwater Plant Hire (TEST-ID-0101). Lessee: Varnholt
+    Stagecraft (TEST-ID-0201). Equipment: 1 x Scissor lift, 12 m platform. Rental period 2027-01-01 to
+    2027-01-07. Total rent 350.00 EUR, deposit EUR 35. Lessee contact: Ada Wrenley, ada.wrenley@example.com.'
+  gold:
+    contract_id: TEST-ID-0001
+    lessor_name: Brackwater Plant Hire
+    lessor_id: TEST-ID-0101
+    lessee_name: Varnholt Stagecraft
+    lessee_id: TEST-ID-0201
+    contact_name: Ada Wrenley
+    contact_email: ada.wrenley@example.com
+    equipment: Scissor lift, 12 m platform
+    quantity: 1
+    start_date: '2027-01-01'
+    end_date: '2027-01-07'
+    total_eur: '350.00'
+    deposit_eur: '35.00'
+- id: REQ-02
+  text: Hi! Corvasse Studios (reg. id TEST-ID-0204) wants to rent two Mini excavator 1.8 t from us, Ostmere
+    Equipment Rental, reg. id TEST-ID-0102. They need it from 6 February 2027 until 19 February 2027.
+    We agreed on EUR 1721.50 for the whole period plus a €258.00 deposit. Talk to Jonah Pellow (jonah.pellow@example.org).
+    Use reference TEST-ID-0002.
+  gold:
+    contract_id: TEST-ID-0002
+    lessor_name: Ostmere Equipment Rental
+    lessor_id: TEST-ID-0102
+    lessee_name: Corvasse Studios
+    lessee_id: TEST-ID-0204
+    contact_name: Jonah Pellow
+    contact_email: jonah.pellow@example.org
+    equipment: Mini excavator 1.8 t
+    quantity: 2
+    start_date: '2027-02-06'
+    end_date: '2027-02-19'
+    total_eur: '1721.50'
+    deposit_eur: '258.00'
+- id: REQ-03
+  text: 'Rental request TEST-ID-0003
+
+    - lessor: Hollin & Vey Machinery, id TEST-ID-0103
+
+    - lessee: Lindqvar Events, id TEST-ID-0207
+
+    - item: Diesel generator 60 kVA, quantity 3
+
+    - dates: March 11, 2027 to April 10, 2027
+
+    - total rent: €3,092.00
+
+    - deposit: 618 euros
+
+    - contact: Priya Delacourt, priya.delacourt@example.net'
+  gold:
+    contract_id: TEST-ID-0003
+    lessor_name: Hollin & Vey Machinery
+    lessor_id: TEST-ID-0103
+    lessee_name: Lindqvar Events
+    lessee_id: TEST-ID-0207
+    contact_name: Priya Delacourt
+    contact_email: priya.delacourt@example.net
+    equipment: Diesel generator 60 kVA
+    quantity: 3
+    start_date: '2027-03-11'
+    end_date: '2027-04-10'
+    total_eur: '3092.00'
+    deposit_eur: '618.00'
+- id: REQ-04
+  text: 'New rental TEST-ID-0004: Quarnby Lift Services TEST-ID-0104 to Ebbertine Logistics TEST-ID-0203;
+    4 pcs Telescopic handler 14 m; 2027-04-16 until 2027-05-31; total 4,463.25 euros; security deposit
+    1,116.00 EUR; contact Tomas Quill <tomas.quill@example.com>'
+  gold:
+    contract_id: TEST-ID-0004
+    lessor_name: Quarnby Lift Services
+    lessor_id: TEST-ID-0104
+    lessee_name: Ebbertine Logistics
+    lessee_id: TEST-ID-0203
+    contact_name: Tomas Quill
+    contact_email: tomas.quill@example.com
+    equipment: Telescopic handler 14 m
+    quantity: 4
+    start_date: '2027-04-16'
+    end_date: '2027-05-31'
+    total_eur: '4463.25'
+    deposit_eur: '1116.00'
+- id: REQ-05
+  text: 'Subject: rental agreement TEST-ID-0005
+
+
+    Hello, could you prepare the contract for Wrenfold Construction (company id TEST-ID-0206)? They are
+    renting two Portable stage deck 2 x 1 m from Tessaly Tool Hire (company id TEST-ID-0105) between 21
+    May 2027 and 18 August 2027. The price for the whole rental is 5,834.99 EUR and the deposit is EUR
+    583. Their contact person is Iris Okafor-Hale, iris.okafor-hale@example.org.
+
+    Thanks!'
+  gold:
+    contract_id: TEST-ID-0005
+    lessor_name: Tessaly Tool Hire
+    lessor_id: TEST-ID-0105
+    lessee_name: Wrenfold Construction
+    lessee_id: TEST-ID-0206
+    contact_name: Iris Okafor-Hale
+    contact_email: iris.okafor-hale@example.org
+    equipment: Portable stage deck 2 x 1 m
+    quantity: 2
+    start_date: '2027-05-21'
+    end_date: '2027-08-18'
+    total_eur: '5834.99'
+    deposit_eur: '583.00'
+- id: REQ-06
+  text: 'Deposit €1,081.00 up front, total price EUR 7205. Reference TEST-ID-0006. Brackwater Plant Hire
+    (registration TEST-ID-0101) lends 1 units of Pallet truck, electric to Quindle Site Services (registration
+    TEST-ID-0202), start 2027-06-26, end 2027-10-24. Signer on the lessee side: Felix Brandvold, felix.brandvold@example.net.'
+  gold:
+    contract_id: TEST-ID-0006
+    lessor_name: Brackwater Plant Hire
+    lessor_id: TEST-ID-0101
+    lessee_name: Quindle Site Services
+    lessee_id: TEST-ID-0202
+    contact_name: Felix Brandvold
+    contact_email: felix.brandvold@example.net
+    equipment: Pallet truck, electric
+    quantity: 1
+    start_date: '2027-06-26'
+    end_date: '2027-10-24'
+    total_eur: '7205.00'
+    deposit_eur: '1081.00'
+- id: REQ-07
+  text: 'Please draft agreement TEST-ID-0007. Lessor: Ostmere Equipment Rental (TEST-ID-0102). Lessee:
+    Tamberlyn Facilities (TEST-ID-0205). Equipment: 5 x Concrete mixer 350 l. Rental period 2027-07-04
+    to 2027-07-24. Total rent €8,576.00, deposit 1,715 euros. Lessee contact: Lena Marchetti, lena.marchetti@example.com.'
+  gold:
+    contract_id: TEST-ID-0007
+    lessor_name: Ostmere Equipment Rental
+    lessor_id: TEST-ID-0102
+    lessee_name: Tamberlyn Facilities
+    lessee_id: TEST-ID-0205
+    contact_name: Lena Marchetti
+    contact_email: lena.marchetti@example.com
+    equipment: Concrete mixer 350 l
+    quantity: 5
+    start_date: '2027-07-04'
+    end_date: '2027-07-24'
+    total_eur: '8576.00'
+    deposit_eur: '1715.00'
+  fake_answers:
+  - '{"contract_id": "TEST-ID-0007", "lessor_name": "Ostmere Equi'
+  - '{"contract_id": "TEST-ID-0007", "lessor_name": "Ostmere Equipment Rental", "lessor_id": "TEST-ID-0102",
+    "lessee_name": "Tamberlyn Facilities", "lessee_id": "TEST-ID-0205", "contact_name": "Lena Marchetti",
+    "contact_email": "lena.marchetti@example.com", "equipment": "Concrete mixer 350 l", "quantity": 5,
+    "start_date": "2027-07-04", "end_date": "2027-07-24", "total_eur": "8576.00", "deposit_eur": "1715.00"}'
+- id: REQ-08
+  text: Hi! Varnholt Stagecraft (reg. id TEST-ID-0201) wants to rent six Mobile tower scaffold from us,
+    Hollin & Vey Machinery, reg. id TEST-ID-0103. They need it from 9 August 2027 until 7 October 2027.
+    We agreed on 9,947.50 euros for the whole period plus a 2,487.00 EUR deposit. Talk to Mateo Rivane
+    (mateo.rivane@example.org). Use reference TEST-ID-0008.
+  gold:
+    contract_id: TEST-ID-0008
+    lessor_name: Hollin & Vey Machinery
+    lessor_id: TEST-ID-0103
+    lessee_name: Varnholt Stagecraft
+    lessee_id: TEST-ID-0201
+    contact_name: Mateo Rivane
+    contact_email: mateo.rivane@example.org
+    equipment: Mobile tower scaffold
+    quantity: 6
+    start_date: '2027-08-09'
+    end_date: '2027-10-07'
+    total_eur: '9947.50'
+    deposit_eur: '2487.00'
+- id: REQ-09
+  text: 'Rental request TEST-ID-0009
+
+    - lessor: Quarnby Lift Services, id TEST-ID-0104
+
+    - lessee: Corvasse Studios, id TEST-ID-0204
+
+    - item: LED floodlight mast, quantity 8
+
+    - dates: September 14, 2027 to September 20, 2027
+
+    - total rent: 11,318.00 EUR
+
+    - deposit: EUR 1132
+
+    - contact: Nora Castellane, nora.castellane@example.net'
+  gold:
+    contract_id: TEST-ID-0009
+    lessor_name: Quarnby Lift Services
+    lessor_id: TEST-ID-0104
+    lessee_name: Corvasse Studios
+    lessee_id: TEST-ID-0204
+    contact_name: Nora Castellane
+    contact_email: nora.castellane@example.net
+    equipment: LED floodlight mast
+    quantity: 8
+    start_date: '2027-09-14'
+    end_date: '2027-09-20'
+    total_eur: '11318.00'
+    deposit_eur: '1132.00'
+- id: REQ-10
+  text: 'New rental TEST-ID-0010: Tessaly Tool Hire TEST-ID-0105 to Lindqvar Events TEST-ID-0207; 10 pcs
+    Industrial air dryer; 2027-10-19 until 2027-11-01; total EUR 12689.25; security deposit €1,903.00;
+    contact Owen Hartigan <owen.hartigan@example.com>'
+  gold:
+    contract_id: TEST-ID-0010
+    lessor_name: Tessaly Tool Hire
+    lessor_id: TEST-ID-0105
+    lessee_name: Lindqvar Events
+    lessee_id: TEST-ID-0207
+    contact_name: Owen Hartigan
+    contact_email: owen.hartigan@example.com
+    equipment: Industrial air dryer
+    quantity: 10
+    start_date: '2027-10-19'
+    end_date: '2027-11-01'
+    total_eur: '12689.25'
+    deposit_eur: '1903.00'
+- id: REQ-11
+  text: 'Subject: rental agreement TEST-ID-0011
+
+
+    Hello, could you prepare the contract for Ebbertine Logistics (company id TEST-ID-0203)? They are
+    renting one Forklift, 2.5 t capacity from Brackwater Plant Hire (company id TEST-ID-0101) between
+    24 November 2027 and 24 December 2027. The price for the whole rental is €14,060.99 and the deposit
+    is 2,812 euros. Their contact person is Ada Wrenley, ada.wrenley@example.org.
+
+    Thanks!'
+  gold:
+    contract_id: TEST-ID-0011
+    lessor_name: Brackwater Plant Hire
+    lessor_id: TEST-ID-0101
+    lessee_name: Ebbertine Logistics
+    lessee_id: TEST-ID-0203
+    contact_name: Ada Wrenley
+    contact_email: ada.wrenley@example.org
+    equipment: Forklift, 2.5 t capacity
+    quantity: 1
+    start_date: '2027-11-24'
+    end_date: '2027-12-24'
+    total_eur: '14060.99'
+    deposit_eur: '2812.00'
+- id: REQ-12
+  text: 'Deposit 3,858.00 EUR up front, total price 15,431 euros. Reference TEST-ID-0012. Ostmere Equipment
+    Rental (registration TEST-ID-0102) lends 2 units of Cherry picker 16 m to Wrenfold Construction (registration
+    TEST-ID-0206), start 2027-12-02, end 2028-01-16. Signer on the lessee side: Jonah Pellow, jonah.pellow@example.net.'
+  gold:
+    contract_id: TEST-ID-0012
+    lessor_name: Ostmere Equipment Rental
+    lessor_id: TEST-ID-0102
+    lessee_name: Wrenfold Construction
+    lessee_id: TEST-ID-0206
+    contact_name: Jonah Pellow
+    contact_email: jonah.pellow@example.net
+    equipment: Cherry picker 16 m
+    quantity: 2
+    start_date: '2027-12-02'
+    end_date: '2028-01-16'
+    total_eur: '15431.00'
+    deposit_eur: '3858.00'
+- id: REQ-13
+  text: 'Please draft agreement TEST-ID-0013. Lessor: Hollin & Vey Machinery (TEST-ID-0103). Lessee: Quindle
+    Site Services (TEST-ID-0202). Equipment: 3 x Plate compactor. Rental period 2027-01-07 to 2027-04-06.
+    Total rent 16,802.00 EUR, deposit EUR 1680. Lessee contact: Priya Delacourt, priya.delacourt@example.com.'
+  gold:
+    contract_id: TEST-ID-0013
+    lessor_name: Hollin & Vey Machinery
+    lessor_id: TEST-ID-0103
+    lessee_name: Quindle Site Services
+    lessee_id: TEST-ID-0202
+    contact_name: Priya Delacourt
+    contact_email: priya.delacourt@example.com
+    equipment: Plate compactor
+    quantity: 3
+    start_date: '2027-01-07'
+    end_date: '2027-04-06'
+    total_eur: '16802.00'
+    deposit_eur: '1680.00'
+- id: REQ-14
+  text: Hi! Tamberlyn Facilities (reg. id TEST-ID-0205) wants to rent four Site welfare cabin from us,
+    Quarnby Lift Services, reg. id TEST-ID-0104. They need it from 12 February 2027 until 12 June 2027.
+    We agreed on EUR 18173.50 for the whole period plus a €2,726.00 deposit. Talk to Tomas Quill (tomas.quill@example.org).
+    Use reference TEST-ID-0014.
+  gold:
+    contract_id: TEST-ID-0014
+    lessor_name: Quarnby Lift Services
+    lessor_id: TEST-ID-0104
+    lessee_name: Tamberlyn Facilities
+    lessee_id: TEST-ID-0205
+    contact_name: Tomas Quill
+    contact_email: tomas.quill@example.org
+    equipment: Site welfare cabin
+    quantity: 4
+    start_date: '2027-02-12'
+    end_date: '2027-06-12'
+    total_eur: '18173.50'
+    deposit_eur: '2726.00'
+- id: REQ-15
+  text: 'Rental request TEST-ID-0015
+
+    - lessor: Tessaly Tool Hire, id TEST-ID-0105
+
+    - lessee: Varnholt Stagecraft, id TEST-ID-0201
+
+    - item: Folding grandstand module, quantity 2
+
+    - dates: March 17, 2027 to April 6, 2027
+
+    - total rent: €19,544.00
+
+    - deposit: 3,909 euros
+
+    - contact: Iris Okafor-Hale, iris.okafor-hale@example.net'
+  gold:
+    contract_id: TEST-ID-0015
+    lessor_name: Tessaly Tool Hire
+    lessor_id: TEST-ID-0105
+    lessee_name: Varnholt Stagecraft
+    lessee_id: TEST-ID-0201
+    contact_name: Iris Okafor-Hale
+    contact_email: iris.okafor-hale@example.net
+    equipment: Folding grandstand module
+    quantity: 2
+    start_date: '2027-03-17'
+    end_date: '2027-04-06'
+    total_eur: '19544.00'
+    deposit_eur: '3909.00'
+- id: REQ-16
+  text: 'New rental TEST-ID-0016: Brackwater Plant Hire TEST-ID-0101 to Corvasse Studios TEST-ID-0204;
+    1 pcs Scissor lift, 12 m platform; 2027-04-22 until 2027-06-20; total 20,915.25 euros; security deposit
+    5,229.00 EUR; contact Felix Brandvold <felix.brandvold@example.com>'
+  gold:
+    contract_id: TEST-ID-0016
+    lessor_name: Brackwater Plant Hire
+    lessor_id: TEST-ID-0101
+    lessee_name: Corvasse Studios
+    lessee_id: TEST-ID-0204
+    contact_name: Felix Brandvold
+    contact_email: felix.brandvold@example.com
+    equipment: Scissor lift, 12 m platform
+    quantity: 1
+    start_date: '2027-04-22'
+    end_date: '2027-06-20'
+    total_eur: '20915.25'
+    deposit_eur: '5229.00'
+- id: REQ-17
+  text: 'Subject: rental agreement TEST-ID-0017
+
+
+    Hello, could you prepare the contract for Lindqvar Events (company id TEST-ID-0207)? They are renting
+    five Mini excavator 1.8 t from Ostmere Equipment Rental (company id TEST-ID-0102) between 27 May 2027
+    and 2 June 2027. The price for the whole rental is 22,286.99 EUR and the deposit is EUR 2229. Their
+    contact person is Lena Marchetti, lena.marchetti@example.org.
+
+    Thanks!'
+  gold:
+    contract_id: TEST-ID-0017
+    lessor_name: Ostmere Equipment Rental
+    lessor_id: TEST-ID-0102
+    lessee_name: Lindqvar Events
+    lessee_id: TEST-ID-0207
+    contact_name: Lena Marchetti
+    contact_email: lena.marchetti@example.org
+    equipment: Mini excavator 1.8 t
+    quantity: 5
+    start_date: '2027-05-27'
+    end_date: '2027-06-02'
+    total_eur: '22286.99'
+    deposit_eur: '2229.00'
+- id: REQ-18
+  text: 'Deposit €3,549.00 up front, total price EUR 23657. Reference TEST-ID-0018. Hollin & Vey Machinery
+    (registration TEST-ID-0103) lends 6 units of Diesel generator 60 kVA to Ebbertine Logistics (registration
+    TEST-ID-0203), start 2027-06-05, end 2027-06-18. Signer on the lessee side: Mateo Rivane, mateo.rivane@example.net.'
+  gold:
+    contract_id: TEST-ID-0018
+    lessor_name: Hollin & Vey Machinery
+    lessor_id: TEST-ID-0103
+    lessee_name: Ebbertine Logistics
+    lessee_id: TEST-ID-0203
+    contact_name: Mateo Rivane
+    contact_email: mateo.rivane@example.net
+    equipment: Diesel generator 60 kVA
+    quantity: 6
+    start_date: '2027-06-05'
+    end_date: '2027-06-18'
+    total_eur: '23657.00'
+    deposit_eur: '3549.00'
+- id: REQ-19
+  text: 'Please draft agreement TEST-ID-0019. Lessor: Quarnby Lift Services (TEST-ID-0104). Lessee: Wrenfold
+    Construction (TEST-ID-0206). Equipment: 8 x Telescopic handler 14 m. Rental period 2027-07-10 to 2027-08-09.
+    Total rent €25,028.00, deposit 5,006 euros. Lessee contact: Nora Castellane, nora.castellane@example.com.'
+  gold:
+    contract_id: TEST-ID-0019
+    lessor_name: Quarnby Lift Services
+    lessor_id: TEST-ID-0104
+    lessee_name: Wrenfold Construction
+    lessee_id: TEST-ID-0206
+    contact_name: Nora Castellane
+    contact_email: nora.castellane@example.com
+    equipment: Telescopic handler 14 m
+    quantity: 8
+    start_date: '2027-07-10'
+    end_date: '2027-08-09'
+    total_eur: '25028.00'
+    deposit_eur: '5006.00'
+  fake_answers:
+  - '{"contract_id": "TEST-ID-0019", "lessor_name": "Quarnby Lift Services", "lessor_id": "TEST-ID-0104",
+    "lessee_name": "Wrenfold Construction", "lessee_id": "TEST-ID-0206", "contact_name": "Nora Castellane",
+    "contact_email": "nora.castellane@example.com", "equipment": "Telescopic handler 14 m", "quantity":
+    "8", "start_date": "2027-07-10", "end_date": "2027-08-09", "total_eur": "25028.00", "deposit_eur":
+    "5006.00"}'
+  - '{"contract_id": "TEST-ID-0019", "lessor_name": "Quarnby Lift Services", "lessor_id": "TEST-ID-0104",
+    "lessee_name": "Wrenfold Construction", "lessee_id": "TEST-ID-0206", "contact_name": "Nora Castellane",
+    "contact_email": "nora.castellane@example.com", "equipment": "Telescopic handler 14 m", "quantity":
+    8, "start_date": "2027-07-10", "end_date": "2027-08-09", "total_eur": "25028.00", "deposit_eur": "5006.00"}'
+- id: REQ-20
+  text: Hi! Quindle Site Services (reg. id TEST-ID-0202) wants to rent ten Portable stage deck 2 x 1 m
+    from us, Tessaly Tool Hire, reg. id TEST-ID-0105. They need it from 15 August 2027 until 29 September
+    2027. We agreed on 26,399.50 euros for the whole period plus a 6,600.00 EUR deposit. Talk to Owen
+    Hartigan (owen.hartigan@example.org). Use reference TEST-ID-0020.
+  gold:
+    contract_id: TEST-ID-0020
+    lessor_name: Tessaly Tool Hire
+    lessor_id: TEST-ID-0105
+    lessee_name: Quindle Site Services
+    lessee_id: TEST-ID-0202
+    contact_name: Owen Hartigan
+    contact_email: owen.hartigan@example.org
+    equipment: Portable stage deck 2 x 1 m
+    quantity: 10
+    start_date: '2027-08-15'
+    end_date: '2027-09-29'
+    total_eur: '26399.50'
+    deposit_eur: '6600.00'
+- id: REQ-21
+  text: 'Rental request TEST-ID-0021
+
+    - lessor: Brackwater Plant Hire, id TEST-ID-0101
+
+    - lessee: Tamberlyn Facilities, id TEST-ID-0205
+
+    - item: Pallet truck, electric, quantity 1
+
+    - dates: September 20, 2027 to December 18, 2027
+
+    - total rent: 27,770.00 EUR
+
+    - deposit: EUR 2777
+
+    - contact: Ada Wrenley, ada.wrenley@example.net'
+  gold:
+    contract_id: TEST-ID-0021
+    lessor_name: Brackwater Plant Hire
+    lessor_id: TEST-ID-0101
+    lessee_name: Tamberlyn Facilities
+    lessee_id: TEST-ID-0205
+    contact_name: Ada Wrenley
+    contact_email: ada.wrenley@example.net
+    equipment: Pallet truck, electric
+    quantity: 1
+    start_date: '2027-09-20'
+    end_date: '2027-12-18'
+    total_eur: '27770.00'
+    deposit_eur: '2777.00'
+- id: REQ-22
+  text: 'New rental TEST-ID-0022: Ostmere Equipment Rental TEST-ID-0102 to Varnholt Stagecraft TEST-ID-0201;
+    2 pcs Concrete mixer 350 l; 2027-10-25 until 2028-02-22; total EUR 29141.25; security deposit €4,371.00;
+    contact Jonah Pellow <jonah.pellow@example.com>'
+  gold:
+    contract_id: TEST-ID-0022
+    lessor_name: Ostmere Equipment Rental
+    lessor_id: TEST-ID-0102
+    lessee_name: Varnholt Stagecraft
+    lessee_id: TEST-ID-0201
+    contact_name: Jonah Pellow
+    contact_email: jonah.pellow@example.com
+    equipment: Concrete mixer 350 l
+    quantity: 2
+    start_date: '2027-10-25'
+    end_date: '2028-02-22'
+    total_eur: '29141.25'
+    deposit_eur: '4371.00'
+- id: REQ-23
+  text: 'Subject: rental agreement TEST-ID-0023
+
+
+    Hello, could you prepare the contract for Corvasse Studios (company id TEST-ID-0204)? They are renting
+    three Mobile tower scaffold from Hollin & Vey Machinery (company id TEST-ID-0103) between 3 November
+    2027 and 23 November 2027. The price for the whole rental is €30,512.99 and the deposit is 6,103 euros.
+    Their contact person is Priya Delacourt, priya.delacourt@example.org.
+
+    Thanks!'
+  gold:
+    contract_id: TEST-ID-0023
+    lessor_name: Hollin & Vey Machinery
+    lessor_id: TEST-ID-0103
+    lessee_name: Corvasse Studios
+    lessee_id: TEST-ID-0204
+    contact_name: Priya Delacourt
+    contact_email: priya.delacourt@example.org
+    equipment: Mobile tower scaffold
+    quantity: 3
+    start_date: '2027-11-03'
+    end_date: '2027-11-23'
+    total_eur: '30512.99'
+    deposit_eur: '6103.00'
+- id: REQ-24
+  text: 'Deposit 7,971.00 EUR up front, total price 31,883 euros. Reference TEST-ID-0024. Quarnby Lift
+    Services (registration TEST-ID-0104) lends 4 units of LED floodlight mast to Lindqvar Events (registration
+    TEST-ID-0207), start 2027-12-08, end 2028-02-05. Signer on the lessee side: Tomas Quill, tomas.quill@example.net.'
+  gold:
+    contract_id: TEST-ID-0024
+    lessor_name: Quarnby Lift Services
+    lessor_id: TEST-ID-0104
+    lessee_name: Lindqvar Events
+    lessee_id: TEST-ID-0207
+    contact_name: Tomas Quill
+    contact_email: tomas.quill@example.net
+    equipment: LED floodlight mast
+    quantity: 4
+    start_date: '2027-12-08'
+    end_date: '2028-02-05'
+    total_eur: '31883.00'
+    deposit_eur: '7971.00'
+- id: REQ-25
+  text: 'Please draft agreement TEST-ID-0025. Lessor: Tessaly Tool Hire (TEST-ID-0105). Lessee: Ebbertine
+    Logistics (TEST-ID-0203). Equipment: 2 x Industrial air dryer. Rental period 2027-01-13 to 2027-01-19.
+    Total rent 33,254.00 EUR, deposit EUR 3325. Lessee contact: Iris Okafor-Hale, iris.okafor-hale@example.com.'
+  gold:
+    contract_id: TEST-ID-0025
+    lessor_name: Tessaly Tool Hire
+    lessor_id: TEST-ID-0105
+    lessee_name: Ebbertine Logistics
+    lessee_id: TEST-ID-0203
+    contact_name: Iris Okafor-Hale
+    contact_email: iris.okafor-hale@example.com
+    equipment: Industrial air dryer
+    quantity: 2
+    start_date: '2027-01-13'
+    end_date: '2027-01-19'
+    total_eur: '33254.00'
+    deposit_eur: '3325.00'
+  fake_answers:
+  - "```json\n{\n  \"contract_id\": \"TEST-ID-0025\",\n  \"lessor_name\": \"Tessaly Tool Hire\",\n  \"\
+    lessor_id\": \"TEST-ID-0105\",\n  \"lessee_name\": \"Ebbertine Logistics\",\n  \"lessee_id\": \"TEST-ID-0203\"\
+    ,\n  \"contact_name\": \"Iris Okafor-Hale\",\n  \"contact_email\": \"iris.okafor-hale@example.com\"\
+    ,\n  \"equipment\": \"Industrial air dryer\",\n  \"quantity\": 2,\n  \"start_date\": \"2027-01-13\"\
+    ,\n  \"end_date\": \"2027-01-19\",\n  \"total_eur\": \"33254.00\",\n  \"deposit_eur\": \"3325.00\"\
+    \n}\n```"
+- id: REQ-26
+  text: Hi! Wrenfold Construction (reg. id TEST-ID-0206) wants to rent one Forklift, 2.5 t capacity from
+    us, Brackwater Plant Hire, reg. id TEST-ID-0101. They need it from 18 February 2027 until 3 March
+    2027. We agreed on EUR 34625.50 for the whole period plus a €5,194.00 deposit. Talk to Felix Brandvold
+    (felix.brandvold@example.org). Use reference TEST-ID-0026.
+  gold:
+    contract_id: TEST-ID-0026
+    lessor_name: Brackwater Plant Hire
+    lessor_id: TEST-ID-0101
+    lessee_name: Wrenfold Construction
+    lessee_id: TEST-ID-0206
+    contact_name: Felix Brandvold
+    contact_email: felix.brandvold@example.org
+    equipment: Forklift, 2.5 t capacity
+    quantity: 1
+    start_date: '2027-02-18'
+    end_date: '2027-03-03'
+    total_eur: '34625.50'
+    deposit_eur: '5194.00'
+- id: REQ-27
+  text: 'Rental request TEST-ID-0027
+
+    - lessor: Ostmere Equipment Rental, id TEST-ID-0102
+
+    - lessee: Quindle Site Services, id TEST-ID-0202
+
+    - item: Cherry picker 16 m, quantity 5
+
+    - dates: March 23, 2027 to April 22, 2027
+
+    - total rent: €35,996.00
+
+    - deposit: 7,199 euros
+
+    - contact: Lena Marchetti, lena.marchetti@example.net'
+  gold:
+    contract_id: TEST-ID-0027
+    lessor_name: Ostmere Equipment Rental
+    lessor_id: TEST-ID-0102
+    lessee_name: Quindle Site Services
+    lessee_id: TEST-ID-0202
+    contact_name: Lena Marchetti
+    contact_email: lena.marchetti@example.net
+    equipment: Cherry picker 16 m
+    quantity: 5
+    start_date: '2027-03-23'
+    end_date: '2027-04-22'
+    total_eur: '35996.00'
+    deposit_eur: '7199.00'
+- id: REQ-28
+  text: 'New rental TEST-ID-0028: Hollin & Vey Machinery TEST-ID-0103 to Tamberlyn Facilities TEST-ID-0205;
+    6 pcs Plate compactor; 2027-04-01 until 2027-05-16; total 37,367.25 euros; security deposit 9,342.00
+    EUR; contact Mateo Rivane <mateo.rivane@example.com>'
+  gold:
+    contract_id: TEST-ID-0028
+    lessor_name: Hollin & Vey Machinery
+    lessor_id: TEST-ID-0103
+    lessee_name: Tamberlyn Facilities
+    lessee_id: TEST-ID-0205
+    contact_name: Mateo Rivane
+    contact_email: mateo.rivane@example.com
+    equipment: Plate compactor
+    quantity: 6
+    start_date: '2027-04-01'
+    end_date: '2027-05-16'
+    total_eur: '37367.25'
+    deposit_eur: '9342.00'
+- id: REQ-29
+  text: 'Subject: rental agreement TEST-ID-0029
+
+
+    Hello, could you prepare the contract for Varnholt Stagecraft (company id TEST-ID-0201)? They are
+    renting eight Site welfare cabin from Quarnby Lift Services (company id TEST-ID-0104) between 6 May
+    2027 and 3 August 2027. The price for the whole rental is 38,738.99 EUR and the deposit is EUR 3874.
+    Their contact person is Nora Castellane, nora.castellane@example.org.
+
+    Thanks!'
+  gold:
+    contract_id: TEST-ID-0029
+    lessor_name: Quarnby Lift Services
+    lessor_id: TEST-ID-0104
+    lessee_name: Varnholt Stagecraft
+    lessee_id: TEST-ID-0201
+    contact_name: Nora Castellane
+    contact_email: nora.castellane@example.org
+    equipment: Site welfare cabin
+    quantity: 8
+    start_date: '2027-05-06'
+    end_date: '2027-08-03'
+    total_eur: '38738.99'
+    deposit_eur: '3874.00'
+- id: REQ-30
+  text: 'Deposit €6,016.00 up front, total price EUR 40109. Reference TEST-ID-0030. Tessaly Tool Hire
+    (registration TEST-ID-0105) lends 10 units of Folding grandstand module to Corvasse Studios (registration
+    TEST-ID-0204), start 2027-06-11, end 2027-10-09. Signer on the lessee side: Owen Hartigan, owen.hartigan@example.net.'
+  gold:
+    contract_id: TEST-ID-0030
+    lessor_name: Tessaly Tool Hire
+    lessor_id: TEST-ID-0105
+    lessee_name: Corvasse Studios
+    lessee_id: TEST-ID-0204
+    contact_name: Owen Hartigan
+    contact_email: owen.hartigan@example.net
+    equipment: Folding grandstand module
+    quantity: 10
+    start_date: '2027-06-11'
+    end_date: '2027-10-09'
+    total_eur: '40109.00'
+    deposit_eur: '6016.00'

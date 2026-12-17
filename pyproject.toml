@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69,<90"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docs-agent-demo"
+version = "0.1.0"
+description = "A chat request becomes a checked contract: LLM extraction into a strict schema, DOCX and PDF, mock e-signature with a verified webhook"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Yaroslav Kostyk" }]
+dependencies = [
+  "aiogram>=3.34,<3.35",
+  "pydantic>=2.14,<2.15",
+  "python-docx>=1.2,<2",
+  "pymupdf>=2.2,<2.3",
+  "fastapi>=0.168,<0.169",
+  "httpx>=0.29,<0.30",
+  "pyyaml>=6.0.5,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.2,<10",
+  "pytest-socket>=0.8.1,<0.9",
+  "hypothesis>=6.174,<7",
+  "ruff>=0.17.7,<0.18",
+]
+
+[project.scripts]
+docs-agent = "docs_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+docs_agent = ["templates/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+addopts = "-q --disable-socket --allow-unix-socket"
+testpaths = ["tests"]
