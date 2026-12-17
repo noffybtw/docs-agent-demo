@@ -7,7 +7,7 @@ from decimal import Decimal
 import docx
 import pytest
 from conftest import ROOT
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from docs_agent import render_docx, render_pdf, roundtrip
@@ -71,6 +71,18 @@ def test_round_trip_names_a_field_that_is_not_in_the_text(gold):
     assert good in roundtrip.normalise("Equipment\nScissor   lift, 12 m\nplatform")
 
 
+def test_round_trip_needs_each_value_next_to_its_own_label(gold):
+    rows = roundtrip.display_values(gold)
+    text = "\n".join(f"{roundtrip.DOC_LABELS[k]}\n{v}" for k, v in rows.items())
+    assert roundtrip.missing_values(gold, text) == []
+    swapped = (
+        text.replace(f"Lessor\n{gold.lessor_name}", "Lessor\nSWAP")
+        .replace(f"Lessee\n{gold.lessee_name}", f"Lessee\n{gold.lessor_name}")
+        .replace("Lessor\nSWAP", f"Lessor\n{gold.lessee_name}")
+    )
+    assert roundtrip.missing_values(gold, swapped) == ["lessor_name", "lessee_name"]
+
+
 def test_round_trip_reads_pdf_ligatures_as_letters():
     assert roundtrip.normalise("LED ﬂoodlight") == "LED floodlight"
 
@@ -85,15 +97,20 @@ def test_sample_page_svg_is_pinned_and_has_no_long_digit_runs(requests, tmp_path
     assert not re.search(r"\d{9,}", svg)
 
 
-SAFE = (
-    st.text(
-        alphabet=string.ascii_letters + string.digits + " .,&'()/+-",
-        min_size=1,
-        max_size=60,
+CHARS = string.ascii_letters + string.digits + " .,&'()/+-"
+
+
+def safe_text(max_len: int):
+    """Valid text values from very short to the longest the schema allows."""
+    return (
+        st.text(alphabet=CHARS, min_size=1, max_size=max_len - 1)
+        .map(lambda s: "A" + " ".join(s.split()))
+        .filter(lambda s: 2 <= len(s) <= max_len)
     )
-    .map(lambda s: "A" + " ".join(s.split()))
-    .filter(lambda s: 2 <= len(s) <= 80)
-)
+
+
+SAFE = safe_text(80)
+LONG = safe_text(120)
 IDS = st.integers(0, 9999).map(lambda n: f"TEST-ID-{n:04d}")
 CENTS = st.integers(1, 9_999_999).map(lambda c: Decimal(c) / 100)
 
@@ -114,7 +131,7 @@ def records(draw):
         lessee_id=lessee,
         contact_name=draw(SAFE),
         contact_email=f"a{local}@example.net",
-        equipment=draw(SAFE),
+        equipment=draw(LONG),
         quantity=draw(st.integers(1, 999)),
         start_date=start,
         end_date=start + dt.timedelta(days=draw(st.integers(1, 400))),
@@ -123,10 +140,28 @@ def records(draw):
     )
 
 
+LONGEST = RentalAgreement(
+    contract_id="TEST-ID-9999",
+    lessor_name="L" * 80,
+    lessor_id="TEST-ID-0000",
+    lessee_name="Lessee & Sons (North/East) " + "x" * 53,
+    lessee_id="TEST-ID-0001",
+    contact_name="C" * 80,
+    contact_email="a" + "b" * 66 + "@example.org",
+    equipment="E" * 120,
+    quantity=999,
+    start_date=dt.date(2026, 1, 1),
+    end_date=dt.date(2030, 12, 31),
+    total_eur=Decimal("99999.99"),
+    deposit_eur=Decimal("99999.99"),
+)
+
+
 @settings(
-    max_examples=40, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]
+    max_examples=60, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]
 )
 @given(rec=records())
+@example(rec=LONGEST)
 def test_any_valid_record_survives_the_docx_text_round_trip(rec, template, tmp_path):
     out = render_docx.fill(rec, template, tmp_path / "h.docx")
     assert roundtrip.missing_values(rec, render_docx.read_text(out)) == []
