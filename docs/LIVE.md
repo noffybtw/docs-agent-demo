@@ -1,4 +1,4 @@
-# Live extraction run (part two, not run yet)
+# Live extraction run (run on 2026-12-18)
 
 What it measures: field-level exact match of the LLM extraction on the thirty requests of
 evals/requests.yaml, through the Claude Code CLI with `claude-sonnet-5-5`. One extraction call per
@@ -62,3 +62,33 @@ answer" and "the model was wrong" are two numbers.
   reports (`total_cost_usd`), not money paid; the CLI adds its own system prompt, so a bare API call
   would cost less.
 - counted calls: lines of `calls.jsonl`.
+
+## What happened
+One live batch on 2026-12-18 in two starts under one counter, from fresh `--no-local` clones, with the Claude Code CLI 2.1.318 and
+`claude-sonnet-5-5` through a subscription (not the paid API). The committed files are in `results/live/` (`$R` above was a folder
+outside the clone; the command lines and outputs of both starts, with the host paths made repo-relative, are in `results/live/run-log.txt`;
+its times are UTC). The numbers below are the rows R13 to R20 of docs/RESULTS.md, computed from the committed files.
+- Start 1, 02:11 UTC, commit dada097: it stopped after one counted call (line 1 of `calls.jsonl`, REQ-01): the CLI returned an error
+  envelope. One diagnostic call made outside the counter, with the provider's exact child environment, showed the reason: "Failed to
+  authenticate: OAuth session expired and could not be refreshed". The repo's child environment had dropped `CLAUDE_CODE_OAUTH_TOKEN`
+  together with the auth-name prefixes, so the CLI fell back to its own stored login. Fixed in fcd6350 (the token is passed on, the prefixes
+  are still dropped, an error envelope names its reason in the stop line) and f69aa66 (the test count row).
+- Start 2, `RESUME=1`, 02:23 to 02:26 UTC, commit f69aa66, same counter: one extraction call per request, lines 2 to 31 of `calls.jsonl`
+  (REQ-01 to REQ-30 in order).
+- Requests with a schema-valid answer: 30/30 (row R13); no request ended in an error row, none needed a repair call: 0 (row R16) repair calls.
+- Fields equal to the gold record: 390/390 (row R14); requests with all thirteen fields equal: 30/30 (row R15).
+- Counted calls: 31/40 of the cap (row R17): call 1 was the failed start 1, calls 2 to 31 the thirty extractions.
+- Cost, API-equivalent figures the CLI reports (`total_cost_usd`), not money paid: 0.187462 USD in total (row R18), 0.006249 USD per document
+  (row R19); mean `duration_ms` per call 2572 ms (row R20). All three are taken over the thirty stored envelopes: the failed call 1 stored no
+  envelope, so it is in the call count and not in the cost or the mean.
+- Re-checking from the committed files: for each request the twelve fields other than the contact address of the answer in
+  `envelopes.jsonl` equal the gold record of `evals/requests.yaml` (a test recounts them without the package). The contact address is
+  stored as `<email>` (the scrub runs at write time), and its per-field verdict was computed before the scrub, so the e-mail field can be
+  checked only through that stored boolean.
+- Five cost values with float noise (17 digits) in `envelopes.jsonl` were written with six decimals at import; nothing else was changed, and
+  a fresh `live-report` over the committed rows gives the committed summary files byte for byte (a test).
+
+What this shows: on thirty synthetic requests written for this repo (clear text, one agreement each), `claude-sonnet-5-5` through the Claude
+Code CLI returned a schema-valid record on its first answer every time and every field matched the gold record. That shows that the live chain
+and the prompt work on clean requests; it is not accuracy on messy real ones. One run, one model, no repeat, no spread. The repair call and
+the stop rule did not fire live (they ran only against injected runners and a fake script).

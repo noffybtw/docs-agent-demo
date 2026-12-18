@@ -11,11 +11,14 @@ def read(rel: str) -> str:
     return (ROOT / rel).read_text(encoding="utf-8")
 
 
-def test_the_live_marker_has_one_spelling_in_readme_and_results():
-    marker = "live numbers: part two, not run yet"
-    for rel in ("README.md", "docs/RESULTS.md"):
+def test_the_old_not_run_yet_wording_is_gone_and_the_live_run_has_one_spelling():
+    for rel in ("README.md", "docs/RESULTS.md", "docs/LIVE.md"):
         text = read(rel).lower()
-        assert marker in text and "part 2, not run yet" not in text, rel
+        for old in ("not run yet", "no live run yet", "nothing ran live", "part 2, not run yet"):
+            assert old not in text, (rel, old)
+    assert "Live, one run on 2026-12-18" in read("README.md")
+    assert read("docs/LIVE.md").startswith("# Live extraction run (run on 2026-12-18)")
+    assert "Used: 31 of 40" in read("docs/RESULTS.md")
 
 
 def test_no_serve_command_is_named_and_the_readme_says_there_is_no_entry_point():

@@ -1,0 +1,51 @@
+Live run of docs/LIVE.md on 2026-12-18: command output of the job logs of two starts of run_live.sh (one counter, results/live/calls.jsonl).
+All times (the `=== HH:MM:SS` stamp) are UTC; the host clock was one hour ahead. The counted calls are stamped in calls.jsonl.
+Start 1: 02:11:06 UTC, from a --no-local clone of dada097. It stopped after one counted call (call 1, REQ-01): the CLI returned an
+  error envelope. One diagnostic call outside the counter, run with the provider's exact child environment, showed the reason:
+  "Failed to authenticate: OAuth session expired and could not be refreshed". The child environment had dropped CLAUDE_CODE_OAUTH_TOKEN
+  together with the auth-name prefixes, so the CLI fell back to its own stored login. Fixed in fcd6350 (the token is passed on, the
+  prefixes are still dropped, an error envelope names its reason) and f69aa66 (the test count row).
+Start 2: RESUME=1, 02:23:29 to 02:26:14 UTC, from a --no-local clone of f69aa66, same counter: 30 requests, counted calls 2 to 31.
+Line cut: run_live.sh prints each `===` command line through `cut -c1-200`; the job log kept the two `live` command lines at 200 characters,
+  cut in the middle of the --calls path (the longest other kept line is shorter). Here the --out and --calls paths are replaced as
+  described below, and what followed them in run_live.sh (`--budget 40 --max-repairs 10`) is not shown because it is not in the log.
+  The job log tool (job.py tail) added no further cut that can be seen: no other line is near the limit.
+Paths: the command lines and the grep line held host paths. `--out <host results dir>` is written as `--out results/live`,
+  `--calls <host results dir>/calls.jsonl` as `--calls results/live/calls.jsonl` (where the committed files are), the grep line names
+  `results/live`. Nothing else in the kept lines was changed.
+Left out (not copied anywhere): the line naming the login used (it holds no secret), the work / results line (host paths), the git line
+  (it printed the commit title of dada097 and f69aa66), the pip line, the lines naming the python and claude paths, and the final DONE line of start 2 (start 1 ended without one: the script exited after the failed live command).
+  Not committed and not imported: run.lock (an empty lock file) and the two work clones (a venv, a checkout, host paths).
+Code that ran: dada097 (start 1, failed to authenticate), f69aa66 (start 2). Claude Code CLI 2.1.318, model claude-sonnet-5-5,
+  subscription login (not the paid API).
+Added at import (not part of the job log): the privacy gate flags a digit run of nine or more, and 10 cost values in envelopes.jsonl
+  (total_cost_usd and the per-model cost of five envelopes) carried float noise (17 digits). Each was written with six decimals;
+  nothing else in the five result files was changed (checked by script: the text outside the ten tokens is identical to the original and
+  every parsed number differs by less than a millionth; the other four files are byte-identical copies, cmp).
+  The summary files did not change: a fresh live-report over the committed rows gives the same files (tests/contract/test_live_results.py).
+------------------------------------------------------------------------
+=== 02:11:06 python -m docs_agent live --requests evals/requests.yaml --model claude-sonnet-5-5 --out results/live --calls results/live/calls.jsonl
+live run stopped: the claude CLI returned an error envelope (is_error is true)
+=== rc=1 calls=1
+
+=== 02:23:29 python -m docs_agent live --requests evals/requests.yaml --model claude-sonnet-5-5 --out results/live --calls results/live/calls.jsonl
+30 request(s) extracted now; counted calls 31 of 40
+=== rc=0 calls=31
+=== 02:26:14 python -m docs_agent live-report --out results/live --calls results/live/calls.jsonl
+requests: 30
+requests_with_error: 0
+valid_answers: 30
+fields_correct: 390
+fields_total: 390
+field_accuracy: 1.0
+requests_fully_correct: 30
+requests_repaired: 0
+repair_rate: 0.0
+cost_usd_total: 0.187462
+cost_usd_per_document: 0.006249
+counted_calls: 31
+repair_calls: 0
+cost_note: API-equivalent cost reported by the Claude Code CLI, not money paid
+=== rc=0 calls=31
+=== e-mail left in results/live (expect none):
+=== grep rc=1 (1 = none)

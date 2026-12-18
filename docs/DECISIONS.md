@@ -49,6 +49,9 @@ second outcome for a finished envelope, or a known event id with another envelop
 `422`, no secret `500`. The duplicate answer is `200`
 so a provider stops redelivering.
 
+## What the live run shows, and what it does not
+Thirty requests, 390/390 fields equal and thirty fully correct, from one run of one model: that is a clean result on clean input, and it is not a measure of extraction quality. The requests are synthetic and were written by the same author as the prompt and the gold records: plain text, one agreement each, six phrasing styles, English, invented names. A messy real request (a forwarded thread, two languages, a correction in the middle, a missing field) is a different distribution. With every field right, the run can say nothing about which kinds of mistake the model makes, because it made none; the repair path and the stop rule were not exercised live (zero repair calls), and one run has no spread, so a repeat could differ. What it does show: the CLI call, the child environment (after the token fix), the prompt, the parsing, the schema, the counter and the scrub work together on a real model answer thirty times. The e-mail field is the one field the committed files cannot recompute: the address is replaced by `<email>` when a row is written, and the per-field verdict was computed before that, so it is stored as a boolean and is checked only through it; the other twelve fields are recounted from the stored answers against the gold records by a test that does not use the package's own comparison.
+
 ## In-process HTTP
 Both FastAPI apps run in-process through FastAPI's TestClient (an httpx client with an ASGI transport). That
 keeps tests and `simulate` free of ports and sockets. uvicorn is not a dependency: nothing here serves on a
