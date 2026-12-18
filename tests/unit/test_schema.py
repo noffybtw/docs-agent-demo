@@ -10,7 +10,7 @@ from conftest import REQUESTS, fullwidth
 from pydantic import ValidationError
 
 from docs_agent.esign_mock.app import EnvelopeIn
-from docs_agent.schema import FIELDS, Draft, RentalAgreement, display_values
+from docs_agent.schema import DATE_SHAPE, FIELDS, Draft, RentalAgreement, display_values
 
 
 def test_every_gold_record_validates_against_the_strict_schema(requests):
@@ -107,5 +107,7 @@ def test_ids_and_dates_with_non_ascii_digits_are_refused(gold):
         RentalAgreement.model_validate({**gold.model_dump(), "contract_id": wide})
     with pytest.raises(ValidationError):
         Draft.model_validate({"start_date": fullwidth("2027") + "-03-01"})
+    # fromisoformat refuses these digits too, so pin the shape check on its own
+    assert not DATE_SHAPE.match(fullwidth("2027") + "-03-01")
     with pytest.raises(ValidationError):
         EnvelopeIn(contract_id=wide, document_sha256="a" * 64, signer_email="a@example.com")

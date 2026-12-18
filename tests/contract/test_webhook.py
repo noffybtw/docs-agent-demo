@@ -190,7 +190,8 @@ def test_a_non_ascii_digit_timestamp_as_the_server_decodes_it_is_refused(env):
 def test_the_signature_covers_the_timestamp_exactly_as_sent(env):
     before = env.store.dump()
     body = event()
-    headers = {**signed(body), webhook.TIMESTAMP_HEADER: "000" + str(int(NOW))}
+    # 12 characters: inside the length bound, so only the MAC itself can refuse it
+    headers = {**signed(body), webhook.TIMESTAMP_HEADER: "00" + str(int(NOW))}
     assert env.post(body, headers).status_code == 401
     assert _unchanged(env, before)
 
