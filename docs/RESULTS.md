@@ -13,6 +13,7 @@ Every number in README.md comes from a row below. Raw output of each run is in r
 | R8 | fields equal to the gold record, offline (scripted fake model) | 390/390 | fields | `python -m docs_agent simulate` | 2026-12-18 | E1 | 0f5c414 | results/20261218-fix-offline/simulate/summary.json |
 | R9 | requests that used the repair call, offline (both scripted on purpose) | 2 | requests | `python -m docs_agent simulate` | 2026-12-18 | E1 | 0f5c414 | results/20261218-fix-offline/simulate/summary.json |
 | R10 | bad samples passed | 4/4 | samples | `python -m docs_agent bad-samples` | 2026-12-18 | E1 | 0f5c414 | results/20261218-fix-offline/bad-samples/bad-samples.jsonl |
+| R11 | tests passed on a fresh clone of the commit that pins the raw-timestamp MAC and the date shape in their tests | 172 | tests | `pytest -p no:cacheprovider` | 2026-12-18 | E1 | 0a90957 | results/20261218-pin-tests/pytest.txt |
 
 ## Environments
 E1: Linux x86_64, 6 vCPU, 11 GB RAM, Python 3.12.3, no claude CLI call (fake provider only), deps from requirements.lock
