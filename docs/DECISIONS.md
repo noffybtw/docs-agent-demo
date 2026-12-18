@@ -64,7 +64,8 @@ AF_UNIX at any path (a Docker socket on a runner, for example), and child proces
 ## Providers
 - No replay provider: the offline numbers come from the scripted fake.
 - The CLI child environment drops every inherited name starting with `ANTHROPIC_`, `AWS_`,
-  `CLAUDE_CODE_USE_`, `GOOGLE_`, `VERTEX_` or `CLOUD_ML_`, and the inherited `CLAUDE_CODE_OAUTH_TOKEN`:
+  `CLAUDE_CODE_USE_`, `GOOGLE_`, `VERTEX_` or `CLOUD_ML_`, and passes the subscription token
+  `CLAUDE_CODE_OAUTH_TOKEN` on (dropping it made the first live start fail to authenticate):
   prefixes, not an allow-list, because which variables the CLI needs was not seen live, and a wrong
   guess would cost starts of the cap.
 

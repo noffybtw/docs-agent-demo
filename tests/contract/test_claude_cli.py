@@ -114,7 +114,7 @@ def test_a_timeout_counts_and_a_missing_binary_stops(tmp_path):
         provider(tmp_path, Runner(FileNotFoundError())).complete("S", "U")
 
 
-def test_the_child_environment_drops_every_auth_prefix_and_the_inherited_token(
+def test_the_child_environment_drops_every_auth_prefix_and_keeps_the_subscription_token(
     tmp_path, monkeypatch
 ):
     names = (
@@ -124,15 +124,24 @@ def test_the_child_environment_drops_every_auth_prefix_and_the_inherited_token(
         "GOOGLE_APPLICATION_CREDENTIALS",
         "VERTEX_REGION_CLAUDE",
         "CLOUD_ML_REGION",
-        "CLAUDE_CODE_OAUTH_TOKEN",
     )
     for name in names:
         monkeypatch.setenv(name, "x")
     monkeypatch.setenv("LANG", "C.UTF-8")
+    # without the token the CLI falls back to its own stored login (the first live start failed so)
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "subscription")
     run = Runner(json.dumps(load_json(CAPTURED / "claude-cli-success.synthetic.json")))
     provider(tmp_path, run).complete("S", "U")
     env = run.calls[0][1]["env"]
     assert not set(names) & set(env) and env["LANG"] == "C.UTF-8"
+    assert env["CLAUDE_CODE_OAUTH_TOKEN"] == "subscription"
+
+
+def test_an_error_envelope_stops_and_names_its_reason_without_an_address(tmp_path):
+    envelope = load_json(CAPTURED / "claude-cli-success.synthetic.json")
+    envelope.update(is_error=True, result="Failed to authenticate for someone@example.com")
+    with pytest.raises(ProviderDown, match="Failed to authenticate for <email>"):
+        provider(tmp_path, Runner(json.dumps(envelope))).complete("S", "U")
 
 
 def test_a_non_zero_exit_with_empty_stdout_stops_without_a_retry(tmp_path):

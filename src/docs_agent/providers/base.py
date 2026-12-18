@@ -61,7 +61,8 @@ OTHER_AUTH = (
     "CLAUDE_CODE_USE_VERTEX",
 )
 # never passed to the CLI child: every name with one of these prefixes (API keys, endpoints,
-# cloud routes) and the inherited subscription token (the launcher sets it again)
+# cloud routes). The subscription token CLAUDE_CODE_OAUTH_TOKEN is passed on: without it the CLI
+# falls back to its own stored login, which may have expired.
 CHILD_ENV_DROP_PREFIXES = (
     "ANTHROPIC_",
     "AWS_",
@@ -70,11 +71,10 @@ CHILD_ENV_DROP_PREFIXES = (
     "VERTEX_",
     "CLOUD_ML_",
 )
-CHILD_ENV_DROP = ("CLAUDE_CODE_OAUTH_TOKEN",)
 
 
 def dropped_from_child(name: str) -> bool:
-    return name.startswith(CHILD_ENV_DROP_PREFIXES) or name in CHILD_ENV_DROP
+    return name.startswith(CHILD_ENV_DROP_PREFIXES)
 
 
 def mask_emails(text: str) -> str:

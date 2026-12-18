@@ -30,8 +30,10 @@ The CLI command line of each call (claude CLI flags confirmed in wave 0):
 --restricted --safe-mode --disable-slash-commands --no-session-persistence --model claude-sonnet-5-5
 --system-prompt <extraction instructions>`, the request on stdin as one JSON string, cwd a fresh
 `mktemp -d`. The child environment never holds a name starting with ANTHROPIC_, AWS_,
-CLAUDE_CODE_USE_, GOOGLE_, VERTEX_ or CLOUD_ML_, nor the inherited CLAUDE_CODE_OAUTH_TOKEN (the
-integrator's launcher sets the subscription token again), and `live` refuses to start when
+CLAUDE_CODE_USE_, GOOGLE_, VERTEX_ or CLOUD_ML_. The subscription token CLAUDE_CODE_OAUTH_TOKEN,
+which the integrator's launcher sets, is passed on: without it the CLI falls back to its own stored
+login (the first live start failed that way, with an error envelope "Failed to authenticate", one
+counted call; an error envelope now names its reason in the stop line). `live` refuses to start when
 ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_USE_BEDROCK or
 CLAUDE_CODE_USE_VERTEX is set.
 

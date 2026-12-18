@@ -24,6 +24,7 @@ from .base import (
     ProviderDown,
     ProviderError,
     dropped_from_child,
+    mask_emails,
     reported_model,
     total_cost,
 )
@@ -53,7 +54,10 @@ def read_envelope(stdout: str) -> dict:
     if not isinstance(data, dict) or data.get("type") != "result":
         raise ValueError("not a claude CLI result envelope")
     if data.get("is_error") is True:
-        raise ProviderDown("the claude CLI returned an error envelope (is_error is true)")
+        reason = mask_emails(str(data.get("result")))[:200]
+        raise ProviderDown(
+            f"the claude CLI returned an error envelope (is_error is true): {reason}"
+        )
     if not isinstance(data.get("result"), str) or not isinstance(data.get("is_error"), bool):
         raise ValueError("result envelope without result text or is_error flag")
     return data
