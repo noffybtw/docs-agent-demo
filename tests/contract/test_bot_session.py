@@ -63,3 +63,11 @@ def test_every_telegram_fixture_says_it_is_docs_based():
         assert load_json(meta)["origin"] == (
             "shape from aiogram 3.34.0 types (docs-based), not captured from Telegram"
         )
+
+
+def test_private_chat_fixtures_use_one_id_for_the_chat_and_the_user():
+    for path in sorted(TELEGRAM.glob("*.json")):
+        if path.name.endswith(".meta.json"):
+            continue
+        msg = load_json(path)["message"]
+        assert msg["chat"]["type"] == "private" and msg["chat"]["id"] == msg["from"]["id"], path

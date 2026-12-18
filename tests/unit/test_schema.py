@@ -6,9 +6,10 @@ import re
 from decimal import Decimal
 
 import pytest
-from conftest import REQUESTS
+from conftest import REQUESTS, fullwidth
 from pydantic import ValidationError
 
+from docs_agent.esign_mock.app import EnvelopeIn
 from docs_agent.schema import FIELDS, Draft, RentalAgreement, display_values
 
 
@@ -98,3 +99,13 @@ def test_display_values_are_one_format_for_every_output(gold):
     assert shown["start_date"] == gold.start_date.isoformat()
     assert list(shown) == list(FIELDS)
     json.dumps(shown)
+
+
+def test_ids_and_dates_with_non_ascii_digits_are_refused(gold):
+    wide = "TEST-ID-" + fullwidth("0901")
+    with pytest.raises(ValidationError):
+        RentalAgreement.model_validate({**gold.model_dump(), "contract_id": wide})
+    with pytest.raises(ValidationError):
+        Draft.model_validate({"start_date": fullwidth("2027") + "-03-01"})
+    with pytest.raises(ValidationError):
+        EnvelopeIn(contract_id=wide, document_sha256="a" * 64, signer_email="a@example.com")

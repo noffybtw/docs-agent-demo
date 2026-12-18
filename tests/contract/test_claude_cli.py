@@ -112,3 +112,34 @@ def test_a_timeout_counts_and_a_missing_binary_stops(tmp_path):
     assert p.budget.used() == 2
     with pytest.raises(ProviderDown, match="cannot start"):
         provider(tmp_path, Runner(FileNotFoundError())).complete("S", "U")
+
+
+def test_the_child_environment_drops_every_auth_prefix_and_the_inherited_token(
+    tmp_path, monkeypatch
+):
+    names = (
+        "CLAUDE_CODE_USE_FOUNDRY",
+        "AWS_BEARER_TOKEN_BEDROCK",
+        "ANTHROPIC_FOUNDRY_API_KEY",
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        "VERTEX_REGION_CLAUDE",
+        "CLOUD_ML_REGION",
+        "CLAUDE_CODE_OAUTH_TOKEN",
+    )
+    for name in names:
+        monkeypatch.setenv(name, "x")
+    monkeypatch.setenv("LANG", "C.UTF-8")
+    run = Runner(json.dumps(load_json(CAPTURED / "claude-cli-success.synthetic.json")))
+    provider(tmp_path, run).complete("S", "U")
+    env = run.calls[0][1]["env"]
+    assert not set(names) & set(env) and env["LANG"] == "C.UTF-8"
+
+
+def test_a_non_zero_exit_with_empty_stdout_stops_without_a_retry(tmp_path):
+    def runner(argv, **kw):
+        return subprocess.CompletedProcess(argv, 3, "", "boom")
+
+    p = provider(tmp_path, runner)
+    with pytest.raises(ProviderDown, match="exited with code 3"):
+        p.complete("S", "U")
+    assert p.budget.used() == 1

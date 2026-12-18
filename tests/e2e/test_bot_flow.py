@@ -126,3 +126,82 @@ def test_a_signing_service_failure_leaves_the_draft_unsent(make_harness):
     run(h.send(CHAT, BASE_TEXT))
     assert "signing service failed (signing service answered HTTP 404)" in h.session.texts(CHAT)[-1]
     assert h.store.get("TEST-ID-0901").status == "drafted"
+
+
+def test_two_sums_with_the_second_written_with_the_euro_sign_after_it_are_asked(make_harness):
+    text = BASE_TEXT.replace("Total rent 4,800.00 EUR", "Total rent 4,800.00 EUR, or maybe 5200 €")
+    h = make_harness([(text, [answer()])])
+    run(h.send(CHAT, text))
+    asked = h.session.texts(CHAT)[-1]
+    assert "two different sums" in asked and "4,800.00 EUR and 5,200.00 EUR" in asked
+    assert h.store.get("TEST-ID-0901") is None and h.esign_app.state.mock.envelopes == {}
+
+
+def test_one_sum_written_with_the_euro_sign_after_it_is_drafted_and_sent_once(make_harness):
+    for spelling in ("Total rent 4800 €, deposit 900 €", "Total rent 4800€, deposit 900€"):
+        text = BASE_TEXT.replace("Total rent 4,800.00 EUR, deposit 900.00 EUR", spelling)
+        h = make_harness([(text, [answer()])])
+        for _ in range(3):
+            run(h.send(CHAT, text))
+        assert h.store.get("TEST-ID-0901").status == SENT, spelling
+        assert len(h.esign_app.state.mock.envelopes) == 1, spelling
+
+
+def test_a_reference_left_drafted_by_a_failed_check_is_drafted_again_by_the_same_chat(
+    make_harness, monkeypatch
+):
+    h = make_harness([(BASE_TEXT, [answer(), answer()])])
+    real = roundtrip.check
+    monkeypatch.setattr(
+        handlers.roundtrip, "check", lambda r, d, p: roundtrip.RoundTrip([], ["lessor_name"])
+    )
+    run(h.send(CHAT, BASE_TEXT))
+    assert "failed the output check" in h.session.texts(CHAT)[-1]
+    assert h.store.get("TEST-ID-0901").status == "drafted"
+    monkeypatch.setattr(handlers.roundtrip, "check", real)
+    run(h.send(CHAT, BASE_TEXT))
+    assert h.store.get("TEST-ID-0901").status == SENT
+    assert len(h.esign_app.state.mock.envelopes) == 1
+    assert "sent for e-signature" in h.session.texts(CHAT)[-1]
+    moves = [(t["from_status"], t["to_status"]) for t in h.store.transitions("TEST-ID-0901")]
+    assert moves == [(None, "drafted"), ("drafted", "drafted"), ("drafted", SENT)]
+
+
+def test_a_reference_left_drafted_by_a_signing_failure_is_sent_on_the_next_request(make_harness):
+    h = make_harness([(BASE_TEXT, [answer(), answer()])])
+    good = h.esign.http.base_url
+    h.esign.http.base_url = "http://esign.test/missing"
+    run(h.send(CHAT, BASE_TEXT))
+    assert h.store.get("TEST-ID-0901").status == "drafted"
+    h.esign.http.base_url = good
+    run(h.send(CHAT, BASE_TEXT))
+    assert h.store.get("TEST-ID-0901").status == SENT
+    assert len(h.esign_app.state.mock.envelopes) == 1
+
+
+def test_another_chats_reference_gets_the_same_answer_as_status(make_harness, monkeypatch):
+    h = make_harness([(BASE_TEXT, [answer(), answer()])])
+    monkeypatch.setattr(
+        handlers.roundtrip, "check", lambda r, d, p: roundtrip.RoundTrip([], ["lessor_name"])
+    )
+    run(h.send(CHAT, BASE_TEXT))
+    run(h.send(4999, BASE_TEXT))
+    run(h.send(4999, "/status TEST-ID-0901"))
+    texts = h.session.texts(4999)
+    assert texts[0] == texts[1] == handlers.UNKNOWN_REFERENCE
+    assert h.store.get("TEST-ID-0901").chat_id == CHAT
+    assert h.store.get("TEST-ID-0901").status == "drafted"
+
+
+def test_a_private_chat_update_has_one_id_for_the_chat_and_the_user(make_harness, monkeypatch):
+    from docs_agent import simulate
+
+    seen = []
+    real = simulate.text_update
+    monkeypatch.setattr(
+        simulate, "text_update", lambda *a, **kw: seen.append(real(*a, **kw)) or seen[-1]
+    )
+    h = make_harness()
+    run(h.send(CHAT, "/start"))
+    msg = seen[0]["message"]
+    assert msg["chat"]["type"] == "private" and msg["chat"]["id"] == msg["from"]["id"] == CHAT

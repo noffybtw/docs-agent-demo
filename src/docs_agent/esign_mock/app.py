@@ -3,8 +3,8 @@ the HTTP level: an envelope is created for a document, a signer action completes
 outcome is delivered to the webhook as a signed JSON body.
 
 `deliver(body, headers)` sends one webhook delivery and returns the HTTP status; in tests and in
-`simulate` it posts to the webhook app in-process, in `serve` it posts over HTTP. Every delivery
-is kept (`app.state.deliveries`), so a test can replay or tamper with a real one.
+`simulate` it posts to the webhook app in-process. Every delivery is kept
+(`app.state.deliveries`), so a test can replay or tamper with a real one.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ Deliver = Callable[[bytes, dict[str, str]], int]
 class EnvelopeIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    contract_id: str = Field(pattern=r"^TEST-ID-\d{4}$")
+    contract_id: str = Field(pattern=r"^TEST-ID-[0-9]{4}$")
     document_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     signer_email: str = Field(pattern=r"^[a-z0-9._-]+@example\.(?:com|org|net)$")
 

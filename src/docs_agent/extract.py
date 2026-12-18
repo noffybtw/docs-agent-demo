@@ -14,7 +14,7 @@ from decimal import Decimal
 
 from pydantic import ValidationError
 
-from .providers import Completion, Provider
+from .providers import Completion, Provider, ProviderError
 from .schema import FIELDS, Draft
 
 SYSTEM = """You read requests for equipment rental agreements and return the fields as JSON.
@@ -103,7 +103,11 @@ def extract(provider: Provider, text: str, item: str = "", allow_repair: bool = 
     if not allow_repair:
         return out
     repair_user = user + "\n" + REPAIR.format(problems="; ".join(out.problems))
-    again = provider.complete(SYSTEM, repair_user, "repair", item)
+    try:
+        again = provider.complete(SYSTEM, repair_user, "repair", item)
+    except ProviderError as exc:
+        exc.completions = tuple(out.completions)  # the first reply is kept for the caller
+        raise
     out.calls, out.repaired = 2, True
     out.completions.append(again)
     try:

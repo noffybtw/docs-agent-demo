@@ -2,7 +2,8 @@
 
 No office suite is involved: `pymupdf.Story` places the HTML on A4 pages and
 `pymupdf.DocumentWriter` writes the PDF. Values are HTML-escaped, so a field holding markup is
-shown as text and cannot change the layout.
+shown as text and cannot change the layout. Long runs without a space get invisible break points
+(`breakable`), so no value is cut at the page edge.
 """
 
 from __future__ import annotations
@@ -19,10 +20,24 @@ from .schema import DOC_LABELS, FIELDS, RentalAgreement, display_values
 
 TEMPLATES = Path(__file__).parent / "templates"
 MARGIN = 50
+# a run of more than 30 characters without a space would overflow the value column and be cut at the
+# page edge; a zero-width space every 24 characters lets the layout wrap it (invisible, and read
+# back as whitespace, which the round trip ignores)
+LONG_RUN = re.compile(r"\S{31,}")
+BREAK_EVERY = 24
+ZWSP = "\u200b"
+
+
+def breakable(value: str) -> str:
+    def split(m: re.Match) -> str:
+        run = m.group()
+        return ZWSP.join(run[i : i + BREAK_EVERY] for i in range(0, len(run), BREAK_EVERY))
+
+    return LONG_RUN.sub(split, value)
 
 
 def build_html(record: RentalAgreement) -> str:
-    values = {k: html.escape(v) for k, v in display_values(record).items()}
+    values = {k: html.escape(breakable(v)) for k, v in display_values(record).items()}
     rows = "\n".join(
         f'<tr><td class="label">{html.escape(DOC_LABELS[k])}</td><td>{values[k]}</td></tr>'
         for k in FIELDS

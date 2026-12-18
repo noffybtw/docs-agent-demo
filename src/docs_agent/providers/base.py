@@ -10,7 +10,10 @@ from typing import Any, Protocol
 
 
 class ProviderError(RuntimeError):
-    """One call gave no usable reply (timeout or unreadable output, after the retry)."""
+    """One call gave no usable reply (timeout or unreadable output, after the retry).
+    `completions` holds the replies of the same request received before the failed call."""
+
+    completions: tuple = ()
 
 
 class StopRun(ProviderError):
@@ -49,7 +52,7 @@ SESSION_PLACEHOLDER = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee1"
 UUID_PLACEHOLDER = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee2"
 EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}")
 EMAIL_PLACEHOLDER = "<email>"
-# never passed to the CLI child: paid API key, other tokens, another endpoint, cloud providers
+# `live` refuses to start when one of these is set: paid API key, other tokens, another endpoint
 OTHER_AUTH = (
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_AUTH_TOKEN",
@@ -57,6 +60,21 @@ OTHER_AUTH = (
     "CLAUDE_CODE_USE_BEDROCK",
     "CLAUDE_CODE_USE_VERTEX",
 )
+# never passed to the CLI child: every name with one of these prefixes (API keys, endpoints,
+# cloud routes) and the inherited subscription token (the launcher sets it again)
+CHILD_ENV_DROP_PREFIXES = (
+    "ANTHROPIC_",
+    "AWS_",
+    "CLAUDE_CODE_USE_",
+    "GOOGLE_",
+    "VERTEX_",
+    "CLOUD_ML_",
+)
+CHILD_ENV_DROP = ("CLAUDE_CODE_OAUTH_TOKEN",)
+
+
+def dropped_from_child(name: str) -> bool:
+    return name.startswith(CHILD_ENV_DROP_PREFIXES) or name in CHILD_ENV_DROP
 
 
 def mask_emails(text: str) -> str:

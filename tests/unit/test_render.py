@@ -162,6 +162,58 @@ LONGEST = RentalAgreement(
 )
 @given(rec=records())
 @example(rec=LONGEST)
-def test_any_valid_record_survives_the_docx_text_round_trip(rec, template, tmp_path):
-    out = render_docx.fill(rec, template, tmp_path / "h.docx")
-    assert roundtrip.missing_values(rec, render_docx.read_text(out)) == []
+def test_any_valid_record_survives_the_round_trip_of_both_files(rec, template, tmp_path):
+    d = render_docx.fill(rec, template, tmp_path / "h.docx")
+    p = render_pdf.render(rec, tmp_path / "h.pdf")
+    rt = roundtrip.check(rec, d, p)
+    assert rt.docx_missing == [] and rt.pdf_missing == []
+
+
+def _with(gold, **changes):
+    return RentalAgreement.model_validate({**gold.model_dump(), **changes})
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"lessor_name": "A" * 80},
+        {"lessor_name": ("Wrenfold-Construction-" * 4)[:80].rstrip("-")},
+        {"lessor_name": ("Wrenfold/Construction/" * 4)[:80].rstrip("/")},
+        {"contact_name": "B" * 80},
+        {"contact_email": "a" * 68 + "@example.com"},
+        {"contact_email": ("ada.wrenley." * 6)[:67] + "x@example.com"},
+        {"equipment": "X" * 120},
+        {"equipment": ("Scissor,lift,12,m,platform," * 5)[:119] + "x"},
+        {
+            "lessor_name": "A" * 80,
+            "lessee_name": "C" * 80,
+            "contact_name": "B" * 80,
+            "contact_email": "a" * 68 + "@example.com",
+            "equipment": "X" * 120,
+        },
+    ],
+)
+def test_long_tokens_without_spaces_survive_the_pdf_read_back(gold, template, tmp_path, changes):
+    rec = _with(gold, **changes)
+    d = render_docx.fill(rec, template, tmp_path / "a.docx")
+    p = render_pdf.render(rec, tmp_path / "a.pdf")
+    assert roundtrip.check(rec, d, p).ok
+
+
+def test_a_value_that_is_only_a_prefix_of_the_rendered_one_is_not_found(gold, template, tmp_path):
+    rendered = _with(gold, quantity=12, lessor_name=gold.lessor_name + " Group")
+    d = render_docx.fill(rendered, template, tmp_path / "a.docx")
+    p = render_pdf.render(rendered, tmp_path / "a.pdf")
+    rt = roundtrip.check(_with(gold, quantity=1), d, p)
+    assert not rt.ok
+    assert set(rt.docx_missing) == set(rt.pdf_missing) == {"lessor_name", "quantity"}
+
+
+def test_the_check_reads_the_pdf_itself(gold, template, tmp_path):
+    other = _with(gold, contact_name="Tomas Quill", total_eur=gold.total_eur - 1)
+    d = render_docx.fill(gold, template, tmp_path / "a.docx")
+    p = render_pdf.render(other, tmp_path / "a.pdf")
+    rt = roundtrip.check(gold, d, p)
+    assert rt.docx_missing == [] and set(rt.pdf_missing) == {"contact_name", "total_eur"}
+    render_pdf.render(gold, p)  # overwritten with the right record: the check holds again
+    assert roundtrip.check(gold, d, p).ok

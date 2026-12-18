@@ -29,7 +29,7 @@ from .schema import (
 
 MONEY = re.compile(
     r"(?:(?:EUR|€)\s?(?P<a>\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?))"
-    r"|(?:(?P<b>\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s?(?:EUR|€|euros?)\b)",
+    r"|(?:(?P<b>\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s?(?:EUR\b|€|euros?\b))",
     re.I,
 )
 ROLE_WORDS = re.compile(

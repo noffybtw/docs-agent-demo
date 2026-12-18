@@ -104,6 +104,12 @@ def fill(record: RentalAgreement, template: Path, out: Path) -> Path:
     return out
 
 
+def read_table(path: Path) -> list[tuple[str, ...]]:
+    """The cells of every table row, as written (the round trip compares them exactly)."""
+    doc = docx.Document(str(path))
+    return [tuple(c.text for c in row.cells) for t in doc.tables for row in t.rows]
+
+
 def read_text(path: Path) -> str:
     """All text of the document: body paragraphs, then every table cell."""
     doc = docx.Document(str(path))

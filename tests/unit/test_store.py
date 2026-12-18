@@ -48,3 +48,30 @@ def test_declined_is_a_final_state_too(tmp_path):
     s.mark_sent("TEST-ID-0002", "ENV-1")
     assert s.apply_event("E1", "ENV-1", "envelope.declined").result == "applied"
     assert s.get("TEST-ID-0002").status == DECLINED
+
+
+def test_a_known_event_id_with_another_envelope_or_kind_is_a_conflict(store):
+    store.create("TEST-ID-0002", 4101, {})
+    store.mark_sent("TEST-ID-0002", "ENV-0002")
+    assert store.apply_event("EVT-1", "ENV-0001", "envelope.signed").result == "applied"
+    before = store.dump()
+    assert store.apply_event("EVT-1", "ENV-0001", "envelope.declined").result == "event_id_conflict"
+    assert store.apply_event("EVT-1", "ENV-0002", "envelope.signed").result == "event_id_conflict"
+    assert store.apply_event("EVT-1", "ENV-0001", "envelope.signed").result == "duplicate"
+    assert store.dump() == before
+
+
+def test_only_a_drafted_reference_of_the_same_chat_can_be_drafted_again(tmp_path):
+    s = Store(tmp_path / "r.db", now=lambda: "t")
+    s.create("TEST-ID-0003", 7, {"v": 1})
+    assert s.redraft("TEST-ID-0003", 7, {"v": 2}).fields == {"v": 2}
+    with pytest.raises(ContractExists):
+        s.redraft("TEST-ID-0003", 8, {"v": 3})
+    s.mark_sent("TEST-ID-0003", "ENV-3")
+    with pytest.raises(ContractExists):
+        s.redraft("TEST-ID-0003", 7, {"v": 4})
+    with pytest.raises(ContractExists):
+        s.redraft("TEST-ID-0404", 7, {})
+    moves = [(t["from_status"], t["to_status"]) for t in s.transitions("TEST-ID-0003")]
+    assert moves == [(None, "drafted"), ("drafted", "drafted"), ("drafted", SENT)]
+    assert s.get("TEST-ID-0003").fields == {"v": 2}

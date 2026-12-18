@@ -1,5 +1,5 @@
-"""Client of the signing API, used by the bot. Any httpx.Client works: a real one against
-`serve`, or a FastAPI TestClient that runs the mock app in-process."""
+"""Client of the signing API, used by the bot. Any httpx.Client works; tests and `simulate`
+use a FastAPI TestClient that runs the mock app in-process."""
 
 from __future__ import annotations
 

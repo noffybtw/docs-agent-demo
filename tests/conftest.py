@@ -23,6 +23,11 @@ def fake_secret() -> str:
     return "-".join(["test", "only", "signing", "value", "7f3a"])
 
 
+def fullwidth(digits: str) -> str:
+    """The same digits as fullwidth characters (str.isdigit is true for them, [0-9] is not)."""
+    return "".join(chr(0xFF10 + int(d)) for d in digits)
+
+
 def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 

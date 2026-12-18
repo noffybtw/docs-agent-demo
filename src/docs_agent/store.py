@@ -43,7 +43,8 @@ CREATE TABLE IF NOT EXISTS transitions (
 
 DRAFTED, SENT, SIGNED, DECLINED = "drafted", "sent_for_signature", "signed", "declined"
 EVENT_TARGET = {"envelope.signed": SIGNED, "envelope.declined": DECLINED}
-ALLOWED = {(DRAFTED, SENT), (SENT, SIGNED), (SENT, DECLINED)}
+# drafted -> drafted: a re-draft of a reference that was never sent (store.redraft only)
+ALLOWED = {(DRAFTED, DRAFTED), (DRAFTED, SENT), (SENT, SIGNED), (SENT, DECLINED)}
 
 
 class ContractExists(ValueError):
@@ -61,7 +62,8 @@ class Contract:
 
 @dataclass(frozen=True)
 class Applied:
-    result: str  # applied | duplicate | unknown_envelope | not_allowed | unknown_kind
+    # applied | duplicate | event_id_conflict | unknown_envelope | not_allowed | unknown_kind
+    result: str
     contract: Contract | None = None
 
 
@@ -119,6 +121,25 @@ class Store:
             db.execute("COMMIT")
         return self.get(contract_id)
 
+    def redraft(self, contract_id: str, chat_id: int, fields: dict[str, Any]) -> Contract:
+        """New fields for a reference that is still drafted (never sent) and belongs to chat_id;
+        ContractExists otherwise."""
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT status, chat_id FROM contracts WHERE contract_id = ?", (contract_id,)
+            ).fetchone()
+            if row is None or row["chat_id"] != chat_id or (row["status"], DRAFTED) not in ALLOWED:
+                db.execute("ROLLBACK")
+                raise ContractExists(f"contract {contract_id} already exists")
+            db.execute(
+                "UPDATE contracts SET fields = ?, updated_at = ? WHERE contract_id = ?",
+                (json.dumps(fields, sort_keys=True), self.now(), contract_id),
+            )
+            self._transition(db, contract_id, DRAFTED, DRAFTED, "re-drafted from chat")
+            db.execute("COMMIT")
+        return self.get(contract_id)
+
     def mark_sent(self, contract_id: str, envelope_id: str) -> Contract:
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -144,8 +165,13 @@ class Store:
             return Applied("unknown_kind")
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT 1 FROM events WHERE event_id = ?", (event_id,)).fetchone():
+            seen = db.execute(
+                "SELECT envelope_id, kind FROM events WHERE event_id = ?", (event_id,)
+            ).fetchone()
+            if seen:
                 db.execute("ROLLBACK")
+                if (seen["envelope_id"], seen["kind"]) != (envelope_id, kind):
+                    return Applied("event_id_conflict")
                 return Applied("duplicate", self.by_envelope(envelope_id))
             row = db.execute(
                 "SELECT * FROM contracts WHERE envelope_id = ?", (envelope_id,)

@@ -11,7 +11,7 @@ from conftest import REQUESTS, ROOT
 from docs_agent import simulate
 from docs_agent.cli import main
 
-RAW = ROOT / "results" / "20261217-offline"
+RAW = ROOT / "results" / "20261218-fix-offline"
 
 
 def test_simulate_drives_all_thirty_requests_to_signed_offline(tmp_path):

@@ -160,3 +160,64 @@ def test_the_signing_secret_never_reaches_a_log_line_an_error_text_or_the_db(
     everything = "\n".join(texts + [r.getMessage() for r in caplog.records] + [env.store.dump()])
     assert secret not in everything and secret.encode().hex() not in everything
     assert "webhook rejected" in everything
+
+
+def _unchanged(env, before):
+    return env.store.dump() == before and env.notified == []
+
+
+@pytest.mark.parametrize("ts", ["9" * 400, "9" * 5000])
+def test_a_digits_only_timestamp_that_is_too_long_is_401_not_500(env, ts):
+    before = env.store.dump()
+    body = event()
+    headers = {**signed(body), webhook.TIMESTAMP_HEADER: ts}
+    assert env.post(body, headers).status_code == 401
+    assert _unchanged(env, before)
+
+
+def test_a_non_ascii_digit_timestamp_as_the_server_decodes_it_is_refused(env):
+    from starlette.datastructures import Headers
+
+    body = event()
+    good = signed(body)[webhook.SIGNATURE_HEADER].encode()
+    # starlette decodes header bytes as latin-1: byte 0xB2 arrives as the str "²" (isdigit true)
+    raw = Headers(raw=[(b"x-esign-timestamp", "²".encode("latin-1")), (b"x-esign-signature", good)])
+    assert raw.get(webhook.TIMESTAMP_HEADER) == "²"
+    reason = webhook.verify(fake_secret().encode(), raw, body, NOW)
+    assert reason == "missing or malformed signature headers"
+
+
+def test_the_signature_covers_the_timestamp_exactly_as_sent(env):
+    before = env.store.dump()
+    body = event()
+    headers = {**signed(body), webhook.TIMESTAMP_HEADER: "000" + str(int(NOW))}
+    assert env.post(body, headers).status_code == 401
+    assert _unchanged(env, before)
+
+
+def test_an_unsigned_malformed_body_is_401_before_the_body_is_read(env):
+    before = env.store.dump()
+    headers = {**signed(event()), webhook.SIGNATURE_HEADER: "v1=" + "0" * 64}
+    assert env.post(b"{not json", headers).status_code == 401
+    assert _unchanged(env, before)
+
+
+def test_a_known_event_id_with_another_kind_is_409_and_the_same_event_stays_duplicate(env):
+    assert env.post(event(), signed(event())).status_code == 200
+    before = env.store.dump()
+    other = event(kind="envelope.declined")
+    r = env.post(other, signed(other))
+    assert r.status_code == 409 and env.store.dump() == before
+    again = env.post(event(), signed(event()))
+    assert again.status_code == 200 and again.json() == {"result": "duplicate"}
+    assert env.store.dump() == before and len(env.notified) == 1
+
+
+def test_a_known_event_id_for_another_envelope_is_409_and_changes_nothing(env):
+    env.store.create("TEST-ID-0002", 4102, {"contract_id": "TEST-ID-0002"})
+    env.store.mark_sent("TEST-ID-0002", "ENV-0002")
+    assert env.post(event(), signed(event())).status_code == 200
+    before = env.store.dump()
+    other = event(envelope_id="ENV-0002", contract_id="TEST-ID-0002")
+    assert env.post(other, signed(other)).status_code == 409
+    assert env.store.dump() == before and env.store.get("TEST-ID-0002").status == SENT

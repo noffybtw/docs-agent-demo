@@ -111,9 +111,8 @@ class Harness:
 
     async def send(self, chat_id: int, text: str) -> None:
         self.update_id += 1
-        raw = text_update(
-            self.update_id, chat_id, chat_id + 3000, text, date=int(self.clock.time())
-        )
+        # a private chat: the chat id and the user id are the same number
+        raw = text_update(self.update_id, chat_id, chat_id, text, date=int(self.clock.time()))
         update = Update.model_validate(raw, context={"bot": self.bot})
         await self.dp.feed_update(self.bot, update)
 

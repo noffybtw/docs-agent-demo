@@ -6,7 +6,8 @@ system text goes in `--system-prompt`, the user text on stdin, and every call ru
 empty temp directory (left in place). Each attempt is counted in the budget before the process
 starts. A timeout or an unreadable reply gets one retry (counted too); an error envelope or a
 binary that cannot start stops the batch (ProviderDown) without a retry. The child environment
-never holds an API key or another endpoint (OTHER_AUTH).
+never holds an API key, another endpoint or a cloud route (`dropped_from_child`). A non-zero
+exit code with nothing on stdout stops the batch at once (ProviderDown).
 """
 
 from __future__ import annotations
@@ -18,7 +19,14 @@ import tempfile
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from .base import OTHER_AUTH, Completion, ProviderDown, ProviderError, reported_model, total_cost
+from .base import (
+    Completion,
+    ProviderDown,
+    ProviderError,
+    dropped_from_child,
+    reported_model,
+    total_cost,
+)
 from .budget import CallBudget
 
 BASE_ARGS = (
@@ -53,7 +61,7 @@ def read_envelope(stdout: str) -> dict:
 
 def child_env(env: Mapping[str, str] | None = None) -> dict[str, str]:
     src = os.environ if env is None else env
-    return {k: v for k, v in src.items() if k not in OTHER_AUTH}
+    return {k: v for k, v in src.items() if not dropped_from_child(k)}
 
 
 class ClaudeCliProvider:
@@ -97,6 +105,8 @@ class ClaudeCliProvider:
             return None
         except OSError as exc:
             raise ProviderDown(f"cannot start {self.executable!r}: {type(exc).__name__}") from None
+        if proc.returncode != 0 and not (proc.stdout or "").strip():
+            raise ProviderDown(f"the claude CLI exited with code {proc.returncode} and no output")
         try:
             env = read_envelope(proc.stdout)
         except (ValueError, TypeError, RecursionError):

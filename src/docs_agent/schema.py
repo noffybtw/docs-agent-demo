@@ -21,10 +21,10 @@ from pydantic import (
     model_validator,
 )
 
-ID_PATTERN = r"^TEST-ID-\d{4}$"
+ID_PATTERN = r"^TEST-ID-[0-9]{4}$"
 TEXT_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9 .,&'()/+-]*$"
 EMAIL_PATTERN = r"^[a-z0-9][a-z0-9._-]*@example\.(?:com|org|net)$"
-DATE_SHAPE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_SHAPE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 MAX_AMOUNT = Decimal("100000")
 MAX_TEXT = {"equipment": 120}  # every other text field: 80
 CENT = Decimal("0.01")

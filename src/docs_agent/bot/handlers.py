@@ -37,6 +37,7 @@ GREETING = (
     "and the deposit in EUR, and the agreement reference. I draft the agreement, check it and "
     "send it for e-signature."
 )
+UNKNOWN_REFERENCE = "I know no agreement with that reference in this chat."
 STOPPED = (
     "I still cannot draft the agreement: {open}. Nothing was drafted or sent. "
     "Please send a new request with all details."
@@ -140,11 +141,22 @@ class Finished:
 
 
 def finish(services: Services, record: RentalAgreement, chat_id: int) -> Finished:
-    """Store, render, read back, and send for signature only when the round trip holds."""
+    """Store, render, read back, and send for signature only when the round trip holds. A
+    reference of this chat that is still drafted (a failed check or signing step) is drafted
+    again; another chat's reference gets the same answer as /status gives for it."""
+    fields = to_json_fields(record.model_dump())
     try:
-        services.store.create(record.contract_id, chat_id, to_json_fields(record.model_dump()))
+        services.store.create(record.contract_id, chat_id, fields)
     except ContractExists:
-        return Finished(False, f"Agreement {record.contract_id} already exists; nothing was sent.")
+        existing = services.store.get(record.contract_id)
+        if existing is None or existing.chat_id != chat_id:
+            return Finished(False, UNKNOWN_REFERENCE)
+        try:
+            services.store.redraft(record.contract_id, chat_id, fields)
+        except ContractExists:
+            return Finished(
+                False, f"Agreement {record.contract_id} already exists; nothing was sent."
+            )
     out = services.workdir / "contracts" / record.contract_id
     docx_path = render_docx.fill(record, services.template(), out / "agreement.docx")
     pdf_path = render_pdf.render(record, out / "agreement.pdf")
@@ -196,7 +208,7 @@ async def on_cancel(message: Message, state: FSMContext) -> None:
 async def on_status(message: Message, command: CommandObject, services: Services) -> None:
     contract = services.store.get((command.args or "").strip())
     if contract is None or contract.chat_id != message.chat.id:
-        await message.answer("I know no agreement with that reference in this chat.")
+        await message.answer(UNKNOWN_REFERENCE)
         return
     await message.answer(f"Agreement {contract.contract_id}: {contract.status.replace('_', ' ')}.")
 

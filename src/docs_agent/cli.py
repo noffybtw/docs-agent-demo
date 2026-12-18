@@ -98,7 +98,7 @@ def cmd_live(args) -> int:
         return 2
     provider = ClaudeCliProvider(budget, model=args.model)
     try:
-        n = run_live(requests, provider, args.out, args.max_repairs)
+        n = run_live(requests, provider, args.out, args.max_repairs, args.calls)
     except StopRun as exc:
         print(f"live run stopped: {exc}", file=sys.stderr)
         return 1

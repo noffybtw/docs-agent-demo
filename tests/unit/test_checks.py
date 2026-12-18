@@ -3,6 +3,8 @@ from __future__ import annotations
 import datetime as dt
 from decimal import Decimal
 
+from conftest import fullwidth
+
 from docs_agent import checks
 from docs_agent.schema import FIELDS
 
@@ -91,3 +93,30 @@ def test_missing_lists_fields_in_schema_order():
         "lessor_id",
     ]
     assert len(checks.missing({})) == len(FIELDS)
+
+
+def test_a_sum_written_with_the_euro_sign_after_the_number_is_read():
+    for text, want in (
+        ("Total rent 4800 €, deposit 900 €.", ({Decimal("4800.00")}, {Decimal("900.00")})),
+        ("Total rent 4800€.", ({Decimal("4800.00")}, set())),
+        ("Total 4,800.00 EUR, or maybe 5200 €.", ({Decimal("4800.00"), Decimal("5200.00")}, set())),
+    ):
+        scan = checks.scan_amounts(text)
+        assert (scan.totals, scan.deposits) == want, text
+
+
+def test_two_different_deposits_are_asked_about_and_the_model_value_is_dropped():
+    text = "Total rent 4,800.00 EUR, deposit 900.00 EUR or a deposit of 950.00 EUR."
+    issues, fields = checks.ambiguity_issues(
+        text, {"total_eur": Decimal("4800.00"), "deposit_eur": Decimal("900.00")}
+    )
+    assert [(i.field, i.code) for i in issues] == [("deposit_eur", "two_sums")]
+    assert "deposit_eur" not in fields and fields["total_eur"] == Decimal("4800.00")
+
+
+def test_ids_with_non_ascii_digits_are_refused():
+    wide = "TEST-ID-" + fullwidth("0911")
+    issues, fields = checks.field_issues({"lessor_id": "TEST-ID-0911", "lessee_id": wide})
+    assert [i.code for i in issues] == ["id_format"] and "lessee_id" not in fields
+    issues, _ = checks.field_issues({"contract_id": "TEST-ID-" + fullwidth("0901")})
+    assert [i.code for i in issues] == ["id_format"]

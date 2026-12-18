@@ -5,7 +5,8 @@ Signature: HMAC-SHA256 over `<timestamp>.<raw body>` with the shared signing sec
 - reads the secret only from the environment (DOCS_AGENT_WEBHOOK_SECRET), at request time;
 - rejects a timestamp outside the tolerance window (replay of an old delivery) with 401;
 - compares signatures in constant time (`hmac.compare_digest`) and answers 401 on a mismatch;
-- applies the event through the store, which is idempotent by event id.
+- applies the event through the store, which is idempotent by event id (a known event id with
+  another envelope or kind is 409 and changes nothing).
 Nothing about the secret goes into a log line, an error text or the database.
 """
 
@@ -28,6 +29,7 @@ SECRET_ENV = "DOCS_AGENT_WEBHOOK_SECRET"
 SIGNATURE_HEADER = "X-Esign-Signature"
 TIMESTAMP_HEADER = "X-Esign-Timestamp"
 TOLERANCE_S = 300
+MAX_TS_DIGITS = 12
 log = logging.getLogger("docs_agent.webhook")
 
 
@@ -42,7 +44,8 @@ def load_secret() -> bytes:
     return value.encode()
 
 
-def sign(secret: bytes, timestamp: int, body: bytes) -> str:
+def sign(secret: bytes, timestamp: int | str, body: bytes) -> str:
+    """`timestamp` is signed as written: the receiver passes the header text exactly as sent."""
     mac = hmac.new(secret, str(timestamp).encode() + b"." + body, hashlib.sha256)
     return "v1=" + mac.hexdigest()
 
@@ -59,11 +62,12 @@ def verify(secret: bytes, headers, body: bytes, now: float) -> str | None:
     """None when the delivery is authentic and fresh, else the reason (no secret in it)."""
     raw_ts = headers.get(TIMESTAMP_HEADER, "")
     given = headers.get(SIGNATURE_HEADER, "")
-    if not raw_ts.isdigit() or not given:
+    # ASCII digits only (str.isdigit also takes "²"), and short: int() of a huge value fails
+    if not (raw_ts.isascii() and raw_ts.isdigit() and len(raw_ts) <= MAX_TS_DIGITS) or not given:
         return "missing or malformed signature headers"
     if abs(now - int(raw_ts)) > TOLERANCE_S:
         return "timestamp outside the tolerance window"
-    expected = sign(secret, int(raw_ts), body)
+    expected = sign(secret, raw_ts, body)
     if not hmac.compare_digest(expected.encode(), given.encode()):
         return "signature does not match"
     return None
@@ -118,6 +122,9 @@ def create_app(store: Store, clock: Callable[[], float] = time.time, notify: Not
             return {"result": "duplicate"}
         if done.result == "not_allowed":
             return JSONResponse({"detail": "state change not allowed"}, status_code=409)
+        if done.result == "event_id_conflict":
+            log.warning("webhook rejected: event id already used for another event")
+            return JSONResponse({"detail": "event id already used"}, status_code=409)
         return JSONResponse({"detail": done.result.replace("_", " ")}, status_code=422)
 
     return app

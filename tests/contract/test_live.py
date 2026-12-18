@@ -98,3 +98,108 @@ def test_the_live_command_refuses_other_auth_and_a_cap_over_forty(tmp_path, monk
         monkeypatch.delenv(name)
     assert not (tmp_path / "c.jsonl").exists()
     assert "refusing" in capsys.readouterr().err
+
+
+GARBAGE = "Welcome! Please log in."
+
+
+def cli_batch(tmp_path, requests, respond, cap=40, name="live"):
+    """run_live on a runner whose stdout comes from respond(input); returns (stop, out, calls)."""
+    from docs_agent.providers import StopRun
+
+    calls = tmp_path / f"{name}-calls.jsonl"
+    budget = CallBudget(calls, cap, now=lambda: "2027-01-04T09:00:00+00:00")
+
+    def runner(argv, input, **kw):
+        out, rc = respond(input)
+        return subprocess.CompletedProcess(argv, rc, out, "")
+
+    p = ClaudeCliProvider(budget, runner=runner, workdir_factory=lambda: str(tmp_path))
+    stop = None
+    try:
+        run_live(requests, p, tmp_path / name, calls_file=calls)
+    except StopRun as exc:
+        stop = exc
+    return stop, tmp_path / name, calls
+
+
+def kinds(calls):
+    return [json.loads(x)["kind"] for x in calls.read_text().splitlines()]
+
+
+def test_two_requests_in_a_row_without_a_usable_reply_stop_the_batch(tmp_path, requests):
+    stop, out, calls = cli_batch(tmp_path, requests, lambda i: (GARBAGE, 0))
+    assert stop is not None and "two requests in a row" in str(stop)
+    assert len(kinds(calls)) <= 4
+    rows = [json.loads(x) for x in (out / ROWS).read_text().splitlines()]
+    assert [r["id"] for r in rows] == ["REQ-01", "REQ-02"] and all("error" in r for r in rows)
+
+
+def test_a_non_zero_exit_with_no_output_stops_at_once(tmp_path, requests):
+    from docs_agent.providers import ProviderDown
+
+    stop, out, calls = cli_batch(tmp_path, requests, lambda i: ("", 1))
+    assert isinstance(stop, ProviderDown) and kinds(calls) == ["extract"]
+    assert not (out / ROWS).exists()
+
+
+def test_resume_tries_error_requests_again_and_the_report_takes_the_last_row(tmp_path, requests):
+    few = requests[:4]
+    cli_batch(tmp_path, few, lambda i: (GARBAGE, 0))
+    by_text = {json.dumps(r.text): r for r in few}
+
+    def healthy(i):
+        req = next(r for t, r in by_text.items() if t in i)
+        return envelope(req.answers()[-1]), 0
+
+    stop, out, calls = cli_batch(tmp_path, few, healthy)
+    assert stop is None
+    ids = [json.loads(x)["id"] for x in (out / ROWS).read_text().splitlines()]
+    assert ids == ["REQ-01", "REQ-02", "REQ-01", "REQ-02", "REQ-03", "REQ-04"]
+    s = report(out, calls)
+    assert s["requests"] == 4 and s["requests_with_error"] == 0
+    assert s["fields_correct"] == s["fields_total"] == 4 * 13 and s["counted_calls"] == 8
+
+
+def test_error_rows_are_their_own_line_and_out_of_the_accuracy_denominator(tmp_path, requests):
+    few = requests[:3]
+    by_text = {json.dumps(r.text): r for r in few}
+
+    def first_only(i):
+        req = next(r for t, r in by_text.items() if t in i)
+        return (envelope(req.answers()[-1]), 0) if req.id == "REQ-01" else (GARBAGE, 0)
+
+    stop, out, calls = cli_batch(tmp_path, few, first_only)
+    assert stop is not None
+    s = report(out, calls)
+    assert s["requests"] == 3 and s["requests_with_error"] == 2
+    assert s["fields_total"] == 13 and s["field_accuracy"] == 1.0
+
+
+def test_a_failed_repair_keeps_the_first_reply_its_cost_and_the_repair_count(tmp_path, requests):
+    from docs_agent import extract
+
+    marker = extract.REPAIR.split("{")[0]
+
+    def invalid_then_garbage(i):
+        return (GARBAGE, 0) if marker in i else (envelope("{}"), 0)
+
+    stop, out, calls = cli_batch(tmp_path, requests, invalid_then_garbage)
+    assert stop is not None
+    rows = [json.loads(x) for x in (out / ROWS).read_text().splitlines()]
+    envs = [json.loads(x) for x in (out / ENVELOPES).read_text().splitlines()]
+    assert len(envs) == kinds(calls).count("extract") == 2
+    assert all(r["repaired"] for r in rows) and all(r["cost_usd"] == 0.02 for r in rows)
+    s = report(out, calls)
+    assert s["requests_repaired"] == 2 and s["repair_calls"] == 2
+    assert s["cost_usd_total"] == 0.04
+
+
+def test_repairs_used_are_counted_from_the_counter_file(tmp_path, requests):
+    from docs_agent.providers import append_row
+
+    calls = tmp_path / "live-calls.jsonl"
+    for n in range(10):
+        append_row(calls, {"n": n + 1, "kind": "repair", "model": "m", "item": "OLD", "ts": "t"})
+    stop, out, _ = cli_batch(tmp_path, requests[:2], lambda i: (envelope("{}"), 0))
+    assert stop is None and kinds(calls).count("repair") == 10  # no repair left: none made

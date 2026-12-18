@@ -13,7 +13,11 @@ the same rules, so no path renders a record that skipped the checks.
 The sum check works on the text of one message, so a later message can correct an earlier one ("make it
 1,800 EUR instead"). Within one message, two different totals (or two different deposits) are an open
 question; the model's pick is dropped and the user is asked. A deposit is an amount followed by the word
-"deposit" or preceded, in the same sentence, by "deposit" or "security" as the nearest role word.
+"deposit" or preceded, in the same sentence, by "deposit" or "security" as the nearest role word. The
+currency may stand before or after the number (`EUR 4800`, `€4800`, `4800 €`, `4800€`, `4800 euros`).
+Known misreadings, all ending in a question to the user: a bare number without a currency is not read as a
+second sum; `1.200,50 EUR` and `1 200,50 EUR` are read as `50.00`, `4 800 EUR` as `800.00`; `12 euro
+pallets` is read as a sum of `12.00`.
 
 ## Rounds
 A round is one question from the bot. After two questions the next message that still leaves something open
@@ -22,20 +26,27 @@ new request. The draft lives in the aiogram FSM data (memory storage), not in th
 complete.
 
 ## Round trip and ligatures
-The round-trip check reads both files back (python-docx paragraphs and table cells, PyMuPDF `get_text`) and
-looks for `label value` of every field after whitespace normalisation. On the first offline run it blocked
+The round-trip check reads both files back. DOCX: every table row must be exactly `label | value`. PDF
+(PyMuPDF `get_text`): the layout breaks a long token without spaces anywhere and the read-back shows the
+break as whitespace, so both sides are compared with all whitespace removed, and each `label value` must be
+followed by the next row's label (or the end of the table), so a value that is only a prefix of the rendered
+one is not found. On the first offline run it blocked
 three agreements: the PDF layout writes typographic ligatures, so "floodlight" and "scaffold" came back with
 one ligature character. The check now applies Unicode NFKC to both sides (ligatures become letters); nothing
-else is normalised. A failed check leaves the contract drafted and sends nothing.
+else is normalised. A failed check leaves the contract drafted and sends nothing; the same chat can send
+the request again with the same reference, which drafts it again (new files, check, send). Another chat
+gets the answer `/status` gives for a reference it does not own.
 
 ## Webhook
 The signature is HMAC-SHA256 over `<timestamp>.<raw body>`, header `X-Esign-Signature: v1=<hex>`, timestamp
 in `X-Esign-Timestamp`; the tolerance is five minutes either way. The receiver reads the secret from
 `DOCS_AGENT_WEBHOOK_SECRET` at request time, so tests set and remove it per test. Order: secret configured,
-signature headers present, timestamp in the window, signature (constant-time compare), body shape, envelope
+signature headers present (the timestamp ASCII digits only, at most twelve of them, and signed exactly
+as sent), timestamp in the window, signature (constant-time compare), body shape, envelope
 belongs to the named contract, then the store applies the event in one transaction keyed by the event id.
 Answers: applied or duplicate `200`, forged or stale `401`, a state change that is not allowed `409` (a
-second outcome for a finished envelope), a bad body `422`, no secret `500`. The duplicate answer is `200`
+second outcome for a finished envelope, or a known event id with another envelope or kind), a bad body
+`422`, no secret `500`. The duplicate answer is `200`
 so a provider stops redelivering.
 
 ## In-process HTTP
@@ -46,7 +57,16 @@ port; a deployment would serve both apps with an ASGI server.
 ## Test environment
 `--allow-unix-socket` next to `--disable-socket` in pytest addopts: asyncio event loops (aiogram, and
 anyio's portal behind the TestClient) create a local socket pair for their wake-up pipe; pytest-socket blocks
-that unless Unix sockets are allowed. Network sockets stay blocked.
+that unless Unix sockets are allowed. Network sockets of the test process stay blocked; the flag opens
+AF_UNIX at any path (a Docker socket on a runner, for example), and child processes started by tests
+(`python -m docs_agent simulate`) are not guarded at all.
+
+## Providers
+- No replay provider: the offline numbers come from the scripted fake.
+- The CLI child environment drops every inherited name starting with `ANTHROPIC_`, `AWS_`,
+  `CLAUDE_CODE_USE_`, `GOOGLE_`, `VERTEX_` or `CLOUD_ML_`, and the inherited `CLAUDE_CODE_OAUTH_TOKEN`:
+  prefixes, not an allow-list, because which variables the CLI needs was not seen live, and a wrong
+  guess would cost starts of the cap.
 
 ## Dependencies
 - aiogram: the bot framework of the card; its own `BaseSession` is subclassed for the fake session.
