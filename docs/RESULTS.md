@@ -23,6 +23,7 @@ Every number in README.md comes from a row below. Raw output of each run is in r
 | R18 | live run: total cost of the 30 stored answers (the failed call 1 stored no envelope) | 0.187462 | USD, API-equivalent figure reported by the CLI; not money paid | `python -m docs_agent live ...` then `python -m docs_agent live-report ...` (docs/LIVE.md) | 2026-12-18 | E2 | f69aa66 | results/live/envelopes.jsonl |
 | R19 | live run: cost per document | 0.006249 | USD, API-equivalent figure reported by the CLI; not money paid | `python -m docs_agent live ...` then `python -m docs_agent live-report ...` (docs/LIVE.md) | 2026-12-18 | E2 | f69aa66 | results/live/live-summary.json |
 | R20 | live run: mean duration per call (mean of `duration_ms` over the 30 stored envelopes) | 2572 | ms | `python -m docs_agent live ...` then `python -m docs_agent live-report ...` (docs/LIVE.md) | 2026-12-18 | E2 | f69aa66 | results/live/envelopes.jsonl |
+| R21 | tests passed on a fresh clone of the commit that imports the live run (E) | 177 | tests | `pytest -p no:cacheprovider` | 2026-12-18 | E1 | c19d53b | results/20261218-live-tests/pytest.txt |
 
 ## Environments
 E1: Linux x86_64, 6 vCPU, 11 GB RAM, Python 3.12.3, no claude CLI call (fake provider only), deps from requirements.lock
