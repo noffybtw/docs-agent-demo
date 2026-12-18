@@ -1,0 +1,7 @@
+webhook rejected: signature does not match
+webhook rejected: signature does not match
+PASS 1 end date before start date: asked=True, drafted after first message=False, after the reply: sent_for_signature
+PASS 2 valid body, wrong signature: wrong signature 401, wrong key 401, state sent_for_signature unchanged=True; the genuine delivery then 200
+PASS 3 same webhook twice: first 200, second 200 duplicate, state changes to signed: 1, signed notices: 1
+PASS 4 two different sums: asked about both sums=True, drafted=False
+bad-sample table written to results/20261218-fix-offline/bad-samples/bad-samples.md
